@@ -3,11 +3,11 @@ A first-person carriage vignette built for Godot 4.4.1 with the Compatibility re
 
 Import project.godot and press F5. The 3D scene, props and sounds are generated in ride.gd when you play. The editor initially shows an empty root.
 
-Drag horizontally or vertically to turn your head. On a phone, use landscape orientation and Godot's default touch-to-mouse emulation. Tap the dialogue choices or use a mouse. The ride pauses at the rainbow horse so you can take your time. You can spend 50 of your 80 gold on Iris, shop in town, or go straight home. Choose Again at the castle to start fresh.
+Drag horizontally or vertically to turn your head. On a phone, use landscape orientation and Godot's default touch-to-mouse emulation. Tap the dialogue choices or use a mouse. You can spend 50 of your 80 gold on Iris, shop in town, or go straight home. Choose Again at the castle to start fresh.
 
 ## Meadow stop
 
-The coach slows to a crawl near Iris. Tap Stop here, then tap the gold handle on the carriage door. Walk back with the joystick or choose Approach Iris. You can also ask the coachman to Drive back before getting out. You can stroke or buy her once you get close. Back aboard returns you to the coach for the trip to town or the castle.
+The coach slows to a crawl near Iris. Tap Stop here, then tap the gold handle on the carriage door. Walk back with the joystick or choose Approach Iris. You can also ask the coachman to Drive back before getting out. You can stroke or buy her once you get close. You can walk all the way around the team. To board, face the open door and walk straight onto the wooden steps.
 
 ## Inside the carriage
 
@@ -15,7 +15,9 @@ Swipe in the direction you want to look. Turn right from the starting view to se
 
 Buy Iris to have her trot alongside you through the rest of the ride. Tap Iris to turn back toward her. She stays in the meadow if you pass her by.
 
-Interactions use dialogue choices. The keeper and coachman are offscreen. Purchases last one ride. The castle is the end of the demo.
+## The royal bridge
+
+The carriage crosses the bridge, passes through the opening gates and stops in the fountain court. Swipe to take over the view at any time. Choose Find door to look at the handle, then tap it to explore the courtyard. Walk up the steps to board again. The hall beyond the courtyard is closed. Purchases last one ride.
 
 Run the route tests from this directory with Godot on your PATH.
 

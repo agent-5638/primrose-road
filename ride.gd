@@ -67,6 +67,197 @@ func tube(p,x,y,z,r,h,col,top=1.0):
 		cylinders[top] = mesh
 	return part(p,cylinders[top],Vector3(x,y,z),Vector3(2*r,h,2*r),col)
 
+const GATE = 124.0
+const ARRIVAL = 154.0
+const STONE = "c1ac92"
+const TRIM = "ebd6ae"
+const TILE = "30496b"
+const GLASS = "263749"
+var doors = []
+var fountains = []
+var in_court = false
+var castle_view = false
+var lean = 0.0
+var stage = 0
+
+func turret(x,z,r,h):
+	tube(palace,x,h/2,z,r,h,STONE)
+	for y in [0.6,h*0.52,h-0.7,h]:
+		tube(palace,x,y,z,r*1.065,0.31,TRIM)
+	for j in 8:
+		var a = j*PI/4
+		for y in [h*0.36,h*0.77]:
+			var px = x+r*cos(a)
+			var pz = z+r*sin(a)
+			box(palace,px,y,pz,0.13,1.93,0.65,GLASS).rotation.y = -a
+			box(palace,px,y-1,pz,0.35,0.14,0.9,TRIM).rotation.y = -a
+	tube(palace,x,h+r*1.1,z,r*1.28,r*2.2,TILE,0.02)
+	for j in 3:
+		tube(palace,x,h+r*0.58*j,z,r*(1.3-j*0.33),0.14,GOLD)
+	tube(palace,x,h+2.2*r+0.8,z,0.056,2.1,GOLD)
+	ball(palace,x,h+2.2*r+1.9,z,0.15,0.15,0.15,GOLD)
+	box(palace,x+1,h+2.2*r+1.24,z,2,0.85,0.07,WINE)
+
+func banner(x,y,z):
+	box(palace,x,y,z,0.12,3.8,1.48,WINE)
+	for s in [-1,1]:
+		box(palace,x-0.08,y,z+s*0.67,0.06,3.8,0.07,GOLD)
+	box(palace,x-0.095,y,z,0.08,0.75,0.75,GOLD).rotation.x = PI/4
+	box(palace,x-0.1,y+1.92,z,0.18,0.16,1.9,GOLD)
+
+func castle():
+	palace.position = Vector3.ZERO
+	# Bridge, parapets and entrance towers.
+	box(palace,111,0.012,0,22,0.012,66,"426d79")
+	box(palace,112,0.02,0,24,0.07,13.4,"968375")
+	for side in [-1,1]:
+		box(palace,111,0.51,side*6.54,22,1,0.68,STONE)
+		box(palace,111,1.03,side*6.54,22,0.18,0.84,TRIM)
+		for j in 6:
+			var x = 101+j*3.9
+			box(palace,x,0.74,side*6.54,0.96,1.46,0.94,TRIM)
+			ball(palace,x,1.65,side*6.54,0.29,0.32,0.29,GOLD)
+		turret(GATE,side*9.8,3.6,15)
+		turret(GATE,side*26,4.2,18)
+		box(palace,GATE,4.4,side*18,3.8,8.8,16,STONE)
+		box(palace,GATE,8.75,side*18,4,0.4,16,TRIM)
+		for j in 10:
+			box(palace,GATE,9.44,side*(11.2+j*1.56),3.7,1.25,0.91,STONE)
+		banner(120.34,7.3,side*9.8)
+		var hinge = Node3D.new()
+		palace.add_child(hinge)
+		hinge.position = Vector3(GATE,0,side*6.12)
+		doors.append(hinge)
+		for j in 9:
+			box(hinge,0,3.35,-side*(0.34+j*0.68),0.36,6.7,0.665,"633e2e")
+		for y in [0.4,2.8,5.8]:
+			box(hinge,-0.21,y,-side*3.06,0.09,0.28,6.12,"342a2b")
+			for j in 6:
+				ball(hinge,-0.29,y,-side*(0.49+j),0.08,0.08,0.08,GOLD)
+		box(hinge,-0.29,3.55,-side*0.55,0.09,0.63,0.63,GOLD).rotation.x=PI/4
+		# Courtyard galleries, recessed windows and colonnades.
+		box(palace,148,5,side*22,48,10,5,STONE)
+		box(palace,148,10.5,side*22,48,1.4,6,TILE)
+		for y in [0.48,5.2,9.83]:
+			box(palace,148,y,side*19.25,47,0.32,0.64,TRIM)
+		for j in 12:
+			var x = 128+3.6*j
+			box(palace,x,2.4,side*19.4,2.26,4.8,0.4,GLASS)
+			box(palace,x,7.45,side*19.4,1.29,2.7,0.4,GLASS)
+			box(palace,x,7.45,side*19.16,0.08,2.7,0.08,GOLD)
+			tube(palace,x+1.8,2.65,side*18.7,0.34,5.3,TRIM)
+		for x in [136,154]:
+			var z = side*11.7
+			tube(palace,x,0.32,z,2.5,0.62,TRIM)
+			tube(palace,x,0.65,z,2.26,0.05,"528e9c")
+			tube(palace,x,1.32,z,0.45,1.46,TRIM,0.5)
+			tube(palace,x,2,z,0.53,0.42,TRIM,2.6)
+			ball(palace,x,2.43,z,0.31,0.32,0.31,GOLD)
+			for k in 8:
+				var a = k*PI/4
+				var stream = ball(palace,x+1.32*cos(a),1.42,z+1.32*sin(a),0.049,0.79,0.049,"82c6d6")
+				fountains.append(stream)
+		for x in [131,145,163]:
+			for z in [8,15]:
+				tube(palace,x,0.45,side*z,0.73,0.9,"a26551",1.24)
+				tube(palace,x,2.3,side*z,1.12,4.1,"315640",0.04)
+		turret(169,side*17,4.3,18)
+		turret(170,side*6.9,2.8,16)
+		banner(167,7,side*6.9)
+	# Voussoirs follow a true semicircle over the moving leaves.
+	for i in 25:
+		var a = (i+0.5)*PI/25
+		var z = 6.54*cos(a)
+		var y = 6.7+6.54*sin(a)
+		box(palace,124,y,z,5.3,1.04,0.86,TRIM).rotation.x = PI/2-a
+		box(palace,124,(y+14.2)/2,z,4.88,14.2-y,0.89,STONE)
+	# Raised iron grille and the royal crest.
+	for i in range(-10,11):
+		var z = i*0.55
+		var h = sqrt(36-z*z)
+		box(palace,123.5,6.65+h*0.5,z,0.13,h+0.2,0.13,"43353a")
+	for y in [6.8,8.5,10.2]:
+		box(palace,123.49,y,0,0.22,0.18,2*sqrt(36-pow(y-6.7,2)),"43353a")
+	box(palace,123.24,9.3,0,0.22,2.4,2.4,GOLD).rotation.x=PI/4
+	box(palace,123.10,9.3,0,0.16,2.05,2.05,WINE).rotation.x=PI/4
+	for j in range(-2,3):
+		box(palace,122.97,9.28,j*0.29,0.12,0.63+0.3*cos(j*PI),0.29,GOLD)
+	box(palace,124,14.25,0,5.5,0.47,15,TRIM)
+	for i in range(-4,5):
+		box(palace,124,15,i*1.55,4.7,1.34,0.93,STONE)
+	# Main hall and broad entrance stairs.
+	box(palace,149,0.024,0,50,0.065,42,"ab9885")
+	for i in 24:
+		box(palace,125+i*2,0.061,0,0.041,0.006,39,"837263")
+	for i in range(-9,10):
+		box(palace,149,0.062,2*i,50,0.007,0.036,"837263")
+	box(palace,175,8,0,9,16,39,STONE)
+	box(palace,175,16.3,0,10,1.5,40,TILE)
+	turret(177,0,5.7,23)
+	for i in range(-6,7):
+		for h in [4.1,9.5,13.7]:
+			box(palace,170.45,h,i*2.85,0.34,2.87,1.38,GLASS)
+			box(palace,170.21,h,i*2.85,0.12,2.87,0.12,GOLD)
+			box(palace,170.21,h+0.36,i*2.85,0.12,0.11,1.38,GOLD)
+	for i in 8:
+		box(palace,165+i*0.42,0.15+i*0.21,0,0.46,0.28,9.8,TRIM)
+	box(palace,169.25,0.9,0,2.3,1.8,9.8,TRIM)
+	box(palace,170,4.4,0,0.55,5.4,5.6,WOOD)
+	for z in [-2.7,0,2.7]:
+		box(palace,169.67,4.4,z,0.14,5.4,0.15,GOLD)
+	for y in [2,6.86]:
+		box(palace,169.66,y,0,0.12,0.16,5.6,GOLD)
+	box(palace,169.5,8,0,2,0.68,9.9,TRIM)
+	banner(169,10.5,0)
+	batch_castle()
+
+func batch_castle():
+	var buckets = {}
+	for n in palace.get_children():
+		if n is MeshInstance3D and not n in fountains:
+			var key = [n.mesh,n.material_override,int(n.position.x/16)]
+			if not buckets.has(key): buckets[key] = []
+			buckets[key].append(n)
+	for nodes in buckets.values():
+		if nodes.size()<3: continue
+		var mm = MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = nodes[0].mesh
+		mm.instance_count = nodes.size()
+		var batch = MultiMeshInstance3D.new()
+		batch.material_override = nodes[0].material_override
+		for i in nodes.size():
+			mm.set_instance_transform(i,nodes[i].transform)
+			nodes[i].free()
+		batch.multimesh = mm
+		palace.add_child(batch)
+
+func approach_castle(dt):
+	var opening = smoothstep(97,115,road)
+	doors[0].rotation.y = opening*PI/2
+	doors[1].rotation.y = -opening*PI/2
+	if state != "home": return
+	if stage == 0 and road >= 85:
+		stage = 1
+		castle_view = true
+		menu("The royal bridge",["Sip tea"])
+	if stage == 1 and road >= 118:
+		stage = 2
+		menu("Through the gatehouse",["Sip tea"])
+	if stage == 2 and road >= 133:
+		stage = 3
+		menu("The fountain court",["Sip tea"])
+	if castle_view:
+		look.x = lerp_angle(look.x,-PI/2,1-exp(-2.2*dt))
+		look.y = lerpf(look.y,0.38,1-exp(-2.2*dt))
+	if road >= ARRIVAL:
+		road = ARRIVAL
+		state = "arrived"
+		in_court = true
+		castle_view = false
+		menu("Welcome home! Tap the gold handle to step out.",["Find door","Again"])
+
+
 func ready_world():
 	var env = Environment.new()
 	env.background_mode = Environment.BG_SKY
@@ -108,9 +299,9 @@ void sky(){
 	sun.directional_shadow_max_distance = 23
 	seed(238)
 	meadow_detail()
-	box(self,55,0,0,200,0.03,4.2,"977653")
+	box(self,28,0,0,144,0.03,4.2,"977653")
 	seed(78)
-	for i in range(-4,26):
+	for i in range(-4,17):
 		var x = i*6
 		ball(self,x,-1,-34,11,randf_range(4,11),9,["526e65","607970","51675f"][i%3])
 		
@@ -143,19 +334,12 @@ void sky(){
 		place.position = Vector3(83,0,-13)
 	for i in range(-2,3):
 		var x = 4*i
-		var h = 7-abs(i)*1.6
-		tube(palace,x,h/2,0,1.65,h,CREAM)
-		tube(palace,x,h,0,1.8,0.45,GOLD)
-		tube(palace,x,h+1.6,0,2,3.2,"405c9d",0)
-		ball(palace,x,h+3.3,0,0.21,0.21,0.21,GOLD)
-		box(palace,x,h-1,1.63,0.57,1.25,0.1,"445379")
 		box(village,x,1.7,3,3.9,3.4,4,["eca374","fac89a","ffebbf"][abs(i)])
 		box(village,x,3.55,3,3.7,3.7,4.2,WINE).rotation.z = PI/4
 		box(village,x,1,5,1,2,0.1,WOOD)
 		for j in 9:
 			box(village,x-1.6+j*0.4,2.4,5.5,0.4,0.18,1.6,CREAM if j%2 else SILK).rotation.x = 0.3
-	box(palace,0,1.5,0,16,3,2,CREAM)
-	box(palace,0,1.4,1.65,2,2.8,0.2,WOOD)
+	castle()
 	village.hide()
 
 var standing = false
@@ -360,7 +544,7 @@ func stop_at_meadow():
 	menu("Tap the gold handle to open the door.",["Drive back","Keep going","Travel on"])
 
 func try_handle(pos):
-	if state != "horse" or eye.is_position_behind(handle.global_position): return
+	if not state in ["horse","arrived"] or eye.is_position_behind(handle.global_position): return
 	var center = eye.unproject_position(handle.global_position)
 	if absf(pos.x-center.x+44)<110 and absf(pos.y-center.y)<65:
 		door_view = false
@@ -391,6 +575,8 @@ func drive(dt):
 		if is_equal_approx(road,reverse_to):
 			road = reverse_to
 			stop_at_meadow()
+	elif state == "home":
+		road += dt*minf(4.0,0.52+maxf(0,ARRIVAL-road)*0.63)
 	else:
 		road += dt*3
 
@@ -399,9 +585,7 @@ func threshold(leaving):
 	state = "exit" if leaving else "return"
 	crossing = 0
 	transition_from = eye.position
-	if not leaving and transition_from.z < -4.43:
-		# Start at the steps when returning from the far side of the horse.
-		transition_from = Vector3(0,-0.12,-2.62)
+	
 	transition_look = look
 	stick = Vector2.ZERO
 	touch_move = -1
@@ -410,7 +594,7 @@ func threshold(leaving):
 	pad.hide()
 	focus_button.hide()
 	sip = 0
-	menu("Stepping down into the meadow…" if leaving else "Climbing back aboard…",[])
+	menu("Stepping down…" if leaving else "Climbing back aboard…",[])
 
 var transition_from = Vector3.ZERO
 var transition_look = Vector2.ZERO
@@ -419,7 +603,7 @@ func cross_door(dt):
 	crossing = minf(1,crossing+dt/2.1)
 	var leaving = state == "exit"
 	var start = Vector3(0,0.38,-0.55)
-	var finish = Vector3(0,-0.12,-2.62)
+	var finish = Vector3(0,-0.12,-2.85 if leaving else -2.01)
 	var approach = smoothstep(0,0.32,crossing)
 	var pass_door = smoothstep(0.32,0.91,crossing)
 	var direction = 0.0 if leaving else PI
@@ -433,48 +617,79 @@ func cross_door(dt):
 	if crossing >= 1:
 		outside = leaving
 		if leaving:
-			face_iris()
+			if in_court: look = Vector2(-0.88,0.25)
+			else: face_iris()
 			drag_pad(pad.position+Vector2(87,87))
 			pad.show()
-			focus_button.show()
-			state = "meadow"
+			focus_button.visible = not in_court or owned
+			state = "court" if in_court else "meadow"
 			close_enough = false
 			meadow_menu()
 		else:
 			toggle_walk()
 			eye.position = Vector3.ZERO
-			act("Travel on")
+			if in_court:
+				state = "arrived"
+				walk_button.show()
+				menu("Welcome home! Tap the gold handle to step out.",["Again"])
+			else:
+				act("Travel on")
 
 func meadow_menu():
-	if owned:
-		menu("Iris is yours. She’ll follow the carriage.",["Back aboard"])
+	if in_court:
+		menu("Fountain court   ·   Walk up the steps to board.",["Again"])
+	elif owned:
+		menu("Iris is yours. Walk up the steps to board.",[])
 	elif close_enough:
-		menu("Iris lowers her head." if state in ["pet","bought"] else "Keeper   “Her name is Iris.”",["Stroke Iris","Buy for 50","Back aboard"])
+		menu("Iris lowers her head." if state == "pet" else "Keeper   “Her name is Iris.”",["Stroke Iris","Buy for 50"])
 	else:
-		menu("Walk over to Iris in the meadow.",["Approach Iris","Back aboard"])
+		menu("Walk up the carriage steps to get back in.",["Approach Iris"])
+
+func blocked(x,z):
+	# A passenger-sized margin around the wheels, the open door and harness.
+	if x > -2.44 and x < 3.04 and abs(z)<1.76: return true
+	if x >= 3.04 and x < 7.42 and abs(z)<1.58: return true
+	if x > -0.78 and x < -0.34 and z > -2.53 and z < -1.5: return true
+	if not in_court or owned:
+		var offset = Vector2((road+x-pony.position.x)/2.12,(z-pony.position.z)/1.14)
+		if offset.length_squared()<1: return true
+	if in_court:
+		if Vector2(x,abs(z)-11.7).length()<2.86: return true
+		for tree in [-9,9]:
+			if Vector2(x-tree,abs(z)-8).length()<1.46: return true
+	return false
 
 func wander(dt,step):
-	if step.length() > 0.08:
-		walking_to_iris = false
+	if step.length()>0.08: walking_to_iris = false
+	var motion = step*dt*2.15
 	if walking_to_iris:
-		var goal = Vector3(33-road-0.64,-0.12,-4.16)
-		if target.z < -4.43:
-			var flank = 33-road+(-2.35 if target.x <= 33-road else 2.35)
-			goal = Vector3(flank,-0.12,target.z if abs(target.x+road-33)<2.2 else -4.3)
-		target = target.move_toward(goal,dt*1.32)
+		var ix = 33-road
+		var goal = Vector3(ix-0.64,-0.12,-4.16)
+		if target.z > -2.72:
+			if target.x > -2.6 and target.x < 7.6 and target.z > 0:
+				goal = Vector3(-2.78 if target.x<2.5 else 7.87,-0.12,2.1)
+			elif target.z>0 or target.x <= -2.45 or target.x >= 7.44:
+				goal = Vector3(target.x,-0.12,-2.95)
+			else:
+				goal = Vector3(target.x,-0.12,-2.95)
+		elif target.z < -4.43:
+			var flank = ix+(-2.35 if target.x <= ix else 2.35)
+			goal = Vector3(flank,-0.12,target.z if abs(target.x-ix)<2.2 else -4.3)
+		motion = (goal-target).limit_length(dt*2.0)
 		face_iris()
-	else:
-		target += step*dt*1.65
-	target.x = clampf(target.x,minf(-6,27-road),maxf(6,39-road))
-	target.z = clampf(target.z,-8.6,-2.52)
-	var offset = Vector2(target.x+road-33,target.z+5.7)
-	var scaled = offset / Vector2(2.15,1.18)
-	if scaled.length() < 1:
-		var safe = scaled.normalized()*Vector2(2.15,1.18)
-		target.x = safe.x+33-road
-		target.z = -5.7+safe.y
+	var count = maxi(1,ceili(motion.length()/0.08))
+	motion /= count
+	for i in count:
+		var x = clampf(target.x+motion.x,-12 if in_court else minf(-7,27-road),10 if in_court else maxf(10,39-road))
+		var z = clampf(target.z+motion.z,-13 if in_court else -8.6,13 if in_court else 3.54)
+		if not blocked(x,target.z): target.x = x
+		if not blocked(target.x,z): target.z = z
+		if abs(target.x)<0.48 and target.z >= -2.05 and target.z < -1.7 and motion.z>0 and not walking_to_iris:
+			threshold(false)
+			return
 	target.y = -0.12+0.026*sin(clock*10)*step.length()
-	var near = Vector2(target.x+road-33+0.54,target.z+5.7).length() < 1.94
+	if in_court: return
+	var near = Vector2(target.x+road-33+0.54,target.z+5.7).length()<1.94
 	if near != close_enough:
 		close_enough = near
 		walking_to_iris = false
@@ -540,7 +755,7 @@ void fragment(){
 		for y in [0.44,0.86]:
 			box(self,x+1.35,y,-9.4,2.7,0.098,0.063,"896342")
 func landscape():
-	for i in range(-5,28):
+	for i in range(-5,20):
 		var x = i*5
 		ball(self,x,-2,32,12,randf_range(6,12),11,"618d83")
 		var z = randf_range(8,18)
@@ -553,7 +768,7 @@ func landscape():
 		for j in 5:
 			ball(self,x+j,0.2,5+randf(),0.89,randf_range(0.35,1.05),0.7,["759140","56763a","849f47"].pick_random())
 	for z in [-1.25,1.25]:
-		box(self,55,0.019,z,200,0.01,0.19,"af8054")
+		box(self,28,0.019,z,144,0.01,0.19,"af8054")
 
 func cabin():
 	add_child(coach)
@@ -779,8 +994,9 @@ func act(action):
 			menu("Coachman   “Easy now… back we go.”",["Stop here","Keep going"])
 		"Approach Iris":
 			if outside: walking_to_iris = true
-		"Back aboard":
-			if outside: threshold(false)
+		"Find door":
+			if standing: toggle_walk()
+			door_view = true
 		"Stroke Iris":
 			if not outside or not close_enough: return
 			state = "pet"
@@ -802,11 +1018,10 @@ func act(action):
 			menu("Coachman   “The castle road or the market, Princess?”",["To the castle","Visit town"])
 		"Visit town","To the castle":
 			state = "town" if action == "Visit town" else "home"
-			if state == "home" and road >= 82:
-				palace.position.x = 118
+
 			focus_button.visible = owned
 			village.visible = state == "town"
-			palace.visible = not village.visible
+			palace.visible = true
 			menu("The market road" if village.visible else "Homeward through the orchard",["Sip tea"])
 		"Ribbon · 8","Pastry · 5":
 			if action in goods: return
@@ -871,6 +1086,8 @@ func _ready():
 	ride()
 
 func face_iris():
+	castle_view = false
+	door_view = false
 	var diff = pony.position - Vector3(road,1.7,0) - eye.position
 	if outside:
 		diff.x -= 1.49 if state == "pet" else 0.74
@@ -879,6 +1096,7 @@ func face_iris():
 	look.y = 0.1+atan2(diff.y+1.25,Vector2(diff.x,diff.z).length())
 
 func toggle_walk():
+	castle_view = false
 	standing = not standing
 	walk_button.text = "Sit down" if standing else "Stand up"
 	pad.visible = standing
@@ -918,7 +1136,9 @@ func controls(ui,wallet):
 
 func turn(delta):
 	look -= delta*0.0036
-	if delta.length()>0.5: door_view = false
+	if delta.length()>0.5:
+		door_view = false
+		castle_view = false
 	look.x = wrapf(look.x,-PI,PI)
 	look.y = clampf(look.y,-0.45,1.58)
 
@@ -979,9 +1199,12 @@ func move_body(dt,bump):
 			target.x = clampf(target.x,-1.04,1.04)
 			target.z = clampf(target.z,-0.66,0.66)
 			target.y = 0.39+0.013*sin(clock*11)*step.length()
-	eye.position = eye.position.lerp(target,1-exp(-11*dt))
+	var viewing = castle_view and not standing
+	lean = lerpf(lean,1.0 if viewing else 0.0,1-exp(-1.9*dt))
+	eye.fov = 64+10*lean
+	eye.position = eye.position.lerp(target+Vector3(1.26,0.105,-0.31)*lean,1-exp(-11*dt))
 	eye.rotation = Vector3(-0.1+look.y,look.x,0)
-	cup.visible = state != "horse" and (not standing or sip > 0) and abs(look.y) < 1.05
+	cup.visible = not state in ["horse","arrived"] and ((not standing and lean<0.25) or sip > 0) and abs(look.y) < 1.05
 	sway = lerpf(sway,bump,1-exp(-9*dt))
 	var vp = get_viewport().get_visible_rect().size
 	curls.scale.x = vp.x/vp.y*0.54
@@ -1024,11 +1247,11 @@ func _process(dt):
 			road = 83
 			state = "shop"
 			shop()
-		elif state == "home" and road >= palace.position.x:
-			road = palace.position.x
-			state = "arrived"
-			
-			menu("Welcome home, Princess."+(" Iris is here!" if owned else ""),["Again"])
+	approach_castle(dt)
+	if road>119:
+		for i in fountains.size():
+			fountains[i].scale.y = 1.57+0.09*sin(clock*5+i)
+	moving = moving and state != "arrived"
 	var bump = (sin(road*4.8)*0.016+pow(abs(sin(road*1.14)),16)*0.065) if moving else 0.0
 	coach.position = Vector3(road,1.7+bump,0)
 	coach.rotation.z = sin(road*1.8)*0.009
