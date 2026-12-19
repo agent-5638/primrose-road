@@ -105,6 +105,300 @@ func banner(x,y,z):
 	box(palace,x-0.095,y,z,0.08,0.75,0.75,GOLD).rotation.x = PI/4
 	box(palace,x-0.1,y+1.92,z,0.18,0.16,1.9,GOLD)
 
+var hall = Node3D.new()
+var leaves = []
+var opened = false
+var zone = ""
+var fitting = false
+var gown = "Rose"
+var silk = StandardMaterial3D.new()
+var overskirt = StandardMaterial3D.new()
+var reflection = Node3D.new()
+var trims = {}
+var saved_view = Vector2.ZERO
+var saved_pos = Vector3.ZERO
+const FABRICS = {"Rose":["ab305a","eb879c"],"Sapphire":["183c88","599ce8"],"Jade":["135952","45b397"],"Lilac":["6f418c","bc90d8"]}
+const PANEL = "542e26"
+
+func glow(x,y,z,reach):
+	var lamp = OmniLight3D.new()
+	hall.add_child(lamp)
+	lamp.position = Vector3(x,y,z)
+	lamp.light_color = Color("ffe0b6")
+	lamp.light_energy = 1.24
+	lamp.omni_range = reach
+
+func rug(x,z,w,d,col):
+	for i in 3:
+		box(hall,x,0.023+0.006*i,z,w-i*0.16,0.012,d-i*0.16,[WOOD,GOLD,col][i])
+
+func rooms():
+	add_child(hall)
+	hall.position = Vector3(ARRIVAL,1.8,0)
+	box(hall,26.6,-0.17,0,20.8,0.34,33,"bb987a")
+	box(hall,26.6,6.14,0,21,0.28,33,"59332c")
+	box(hall,37,3,0,0.4,6,33,STONE)
+	for j in 20:
+		box(hall,17+j,0.005,0,0.025,0.01,33,"826244")
+	for s in [-1,1]:
+		var leaf = Node3D.new()
+		hall.add_child(leaf)
+		leaves.append(leaf)
+		leaf.position = Vector3(16,0,s*2.8)
+		box(leaf,0,2.7,-s*1.4,0.32,5.4,2.8,PANEL)
+		for y in [1.32,3.98]:
+			box(leaf,0,y,-s*1.4,0.38,2.21,2.35,GOLD)
+			box(leaf,0,y,-s*1.4,0.41,2.10,2.24,WOOD)
+			box(leaf,0,y,-s*1.4,0.45,0.78,0.78,GOLD).rotation.x=PI/4
+			box(leaf,0,y,-s*1.4,0.46,0.59,0.59,WINE).rotation.x=PI/4
+		for z in [0.09,2.71]:
+			box(leaf,0,2.7,-s*z,0.42,5.4,0.09,GOLD)
+		ball(leaf,-0.31,1.47,-s*2.4,0.14,0.16,0.14,GOLD)
+		box(hall,16.25,3,s*9.68,0.5,6,13.76,STONE)
+		box(hall,26.5,3,s*16.5,21,6,0.35,PANEL)
+		for j in 2:
+			var x = [19.5,32][j]
+			var w = [7,10][j]
+			box(hall,x,3,s*6,w,6,0.3,"c8aa89")
+			for y in [0.32,1.31,5.74]:
+				box(hall,x,y,s*6,w,0.14,0.43,GOLD)
+		box(hall,25,5.25,s*6,4,1.5,0.4,PANEL)
+		box(hall,25,5.18,s*5.77,3.97,0.12,0.12,GOLD)
+		for x in [20,22.9,27.1,31,34.8]:
+			tube(hall,x,3,s*5.55,0.29,6,CREAM)
+			for y in [0.31,5.71]:
+				tube(hall,x,y,s*5.55,0.43,0.48,GOLD)
+		for x in [19,28,34]:
+			box(hall,x,5.94,0,0.24,0.22,32,GOLD)
+		for x in [20,30,34]:
+			box(hall,x,3.55,s*5.8,1.17,3.22,0.09,WINE)
+			box(hall,x,3.55,s*5.7,0.69,0.69,0.1,GOLD).rotation.z=PI/4
+	box(hall,16,5.71,0,0.5,0.65,5.7,TRIM)
+	rug(26,0,19,4,WINE)
+	for x in [21,29,34]:
+		glow(x,3.9,0,8)
+		tube(hall,x,5.34,0,0.041,1.34,GOLD)
+		tube(hall,x,4.64,0,0.94,0.14,GOLD)
+		for i in 10:
+			var a = TAU*i/10
+			ball(hall,x+0.86*cos(a),4.85,0.86*sin(a),0.083,0.25,0.083,"fff4b1")
+	# Throne and canopy.
+	for j in 3:
+		box(hall,35,0.11+j*0.18,0,3.5-j*0.48,0.2,5-j*0.7,TRIM)
+	box(hall,35.9,2,0,0.39,3,2,GOLD)
+	box(hall,35.68,2,0,0.18,2.64,1.72,WINE)
+	box(hall,35.22,0.88,0,1.35,0.67,1.95,WINE)
+	for s in [-1,1]:
+		box(hall,35.12,1.36,s*0.92,1.44,0.2,0.23,GOLD)
+		ball(hall,34.4,1.45,s*0.92,0.16,0.16,0.16,GOLD)
+		ball(hall,36,3.2,s*2.35,0.48,3.2,0.87,WINE)
+	# Private chambers.
+	rug(25,-11,8,8,"9c5061")
+	glow(25,3.1,-13.7,7.6)
+	glow(31,3,-10,8)
+	glow(19,3,-11,7)
+	box(hall,31.9,0.39,-12,4.2,0.78,5,PANEL)
+	box(hall,31.9,0.91,-12,4.25,0.34,5,CREAM)
+	box(hall,31.9,1.11,-11.3,4.34,0.18,3.68,"ba526d")
+	box(hall,31.9,4.3,-12,4.55,0.26,5.3,WINE)
+	for s in [-1,1]:
+		ball(hall,31.9+s,1.19,-13.65,0.92,0.26,0.6,CREAM)
+		for z in [-9.55,-14.45]:
+			tube(hall,31.9+s*2.08,2.23,z,0.105,4.5,GOLD)
+			ball(hall,31.9+s*2.08,4.57,z,0.18,0.18,0.18,GOLD)
+			ball(hall,31.9+s*2.08,2.43,z,0.33,1.92,0.29,"b4596b")
+		box(hall,25+s*2.29,1.95,-15.58,2,3.9,1.24,PANEL)
+		for k in [-1,1]:
+			box(hall,25+s*2.29+k*0.47,1.96,-14.92,0.89,3.62,0.13,"88503c")
+			ball(hall,25+s*2.29+k*0.15,1.94,-14.8,0.065,0.065,0.065,GOLD)
+		box(hall,25+s*2.29,3.93,-15.58,2.14,0.15,1.39,GOLD)
+	box(hall,25,1.77,-15.74,2.78,3.54,0.17,GOLD)
+	box(hall,25,1.77,-15.6,2.56,3.34,0.15,"405365")
+	for j in 5:
+		ball(hall,25+(j-2)*0.27,3.56,-15.66,0.14,0.22+0.16*sin(j*PI/4),0.11,GOLD)
+	for x in [17.5,19,20.5]:
+		box(hall,x,2.5,-15.9,1.36,3.9,0.14,"96bbcd")
+		box(hall,x,2.6,-15.78,1.36,0.06,0.12,TRIM)
+	for j in 3:
+		box(hall,18.9,0.38+j*0.42,-12,3.36,0.4,1.26,PANEL)
+		ball(hall,18.9,0.38+j*0.42,-11.29,0.07,0.07,0.07,GOLD)
+	# Library.
+	rug(25,11,12,8,"285255")
+	for x in [20,26,32]:
+		glow(x,3.6,11,8)
+		box(hall,x,2.28,15.78,5.84,4.56,1,PANEL)
+		for j in 6:
+			box(hall,x,0.21+j*0.71,15.4,5.82,0.1,0.88,"8c5534")
+			for k in 21:
+				var h = randf_range(0.39,0.61)
+				box(hall,x-2.58+k*0.255,0.26+j*0.71+h/2,15.25,0.23,h,0.45,[WINE,TILE,"416956","936036"].pick_random())
+	tube(hall,25,0.6,11.5,0.38,1.2,PANEL)
+	tube(hall,25,1.16,11.5,1.83,0.15,PANEL)
+	box(hall,25,1.28,10.38,1,0.1,0.69,CREAM)
+	box(hall,25,1.34,10.38,0.035,0.025,0.69,WOOD)
+	for x in [24,26]:
+		tube(hall,x,1.48,11.35,0.08,0.55,CREAM)
+		ball(hall,x,1.83,11.35,0.05,0.13,0.05,"ffbd5b")
+	princess()
+	batch_castle(hall)
+	hall.hide()
+
+func princess():
+	hall.add_child(reflection)
+	reflection.position = Vector3(25,0.14,-15.08)
+	reflection.scale = Vector3.ONE*1.24
+	var p = reflection
+	var skin = "e9ad83"
+	ball(p,1e-4,1.79,-0.096,0.235,0.285,0.184,"88411c")
+	tube(p,0,1.55,0,0.076,0.23,skin)
+	ball(p,0,1.79,0,0.186,0.236,0.184,skin)
+	ball(p,0,1.761,0.178,0.019,0.022,0.012,skin)
+	ball(p,0,1.698,0.168,0.046,0.012,0.012,"a94a55")
+	tube(p,0,2,0,0.151,0.06,GOLD)
+	for j in range(-2,3):
+		tube(p,j*0.061,2.06,0.102,0.038,0.16-abs(j)*0.032,GOLD,0)
+		ball(p,j*0.061,2.14-abs(j)*0.016,0.102,0.015,0.015,0.015,CREAM)
+	for s in [-1,1]:
+		ball(p,s*0.074,1.812,0.165,0.03,0.031,0.016,"383133")
+		ball(p,s*0.074,1.826,0.178,0.009,0.009,0.009,CREAM)
+		ball(p,s*0.077,1.862,0.153,0.048,0.009,0.012,"6e351d")
+		ball(p,s*0.094,1.957,0.114,0.124,0.061,0.08,"ae5a22").rotation.z = -s*0.44
+		for j in 4:
+			ball(p,s*(0.187+j*0.012),1.69,0.023-j*0.027,0.049,0.289,0.089,["c27939","a45a29","89411e","793d1b"][j]).rotation.z=s*0.12
+		ball(p,s*0.261,1.42,0,0.132,0.14,0.148,SILK).material_override=overskirt
+		beam(p,Vector3(s*0.29,1.39,0),Vector3(s*0.335,1.14,0.05),0.073,SILK).material_override=silk
+		beam(p,Vector3(s*0.335,1.14,0.05),Vector3(s*0.096,1.03,0.23),0.057,CREAM)
+		ball(p,s*0.062,1.034,0.238,0.081,0.05,0.04,CREAM)
+	tube(p,0,1.29,0,0.169,0.43,SILK,1.39).material_override=silk
+	tube(p,0,1.1,0,0.201,0.061,GOLD)
+	tube(p,0,0.56,0,0.709,1.06,SILK,0.25).material_override=silk
+	for j in 20:
+		var a = j*TAU/20
+		var fold = ball(p,0.43*sin(a),0.54,0.43*cos(a),0.107,0.57,0.098,SILK)
+		fold.rotation = Vector3(-0.45,a,0)
+		fold.material_override = overskirt if j%4==0 else silk
+	tube(p,0,0.064,0,0.745,0.064,GOLD)
+	for j in 13:
+		var a = (j-6)*0.194
+		ball(p,0.235*sin(a),1.43+0.048*abs(a),0.237*cos(a),0.017,0.017,0.017,CREAM)
+	for style in FABRICS:
+		var trim = Node3D.new()
+		trims[style] = trim
+		p.add_child(trim)
+	for i in 16:
+		var a = TAU*i/16
+		var petal = ball(trims.Rose,0.326*sin(a),0.79,0.326*cos(a),0.091,0.31,0.044,SILK)
+		petal.rotation = Vector3(-0.49,a,0)
+		petal.material_override = overskirt
+		ball(trims.Rose,0.483*sin(a),0.52,0.483*cos(a),0.024,0.024,0.024,CREAM)
+		for j in 3:
+			var h = 0.18+j*0.26
+			var r = 0.725-0.50*h
+			var star = box(trims.Sapphire,r*sin(a),h,r*cos(a),0.038,0.038,0.018,GOLD)
+			star.rotation = Vector3(-0.42,a,PI/4)
+		var leaf = ball(trims.Jade,0.535*sin(a),0.43,0.535*cos(a),0.09,0.36,0.033,GOLD)
+		leaf.rotation = Vector3(-0.55,a,0.27)
+	for j in 3:
+		var r = 0.744-0.114*j
+		tube(trims.Lilac,0,0.18+0.22*j,0,r,0.24,SILK,0.79).material_override=overskirt
+		tube(trims.Lilac,0,0.07+0.22*j,0,r,0.026,CREAM)
+	for side in [-1,1]:
+		ball(trims.Sapphire,side*0.24,1.42,0.11,0.046,0.047,0.053,GOLD)
+		ball(trims.Jade,side*0.109,1.093,0.225,0.114,0.062,0.05,GOLD).rotation.z=side*0.35
+		ball(trims.Lilac,side*0.296,1.36,0,0.15,0.169,0.148,SILK).material_override=overskirt
+	change_gown("Rose")
+
+func change_gown(choice):
+	gown = choice
+	for style in trims: trims[style].visible = choice == style
+	silk.albedo_color = Color(FABRICS[choice][0])
+	overskirt.albedo_color = Color(FABRICS[choice][1])
+	silk.roughness = 0.43
+	overskirt.roughness = 0.36
+
+func palace_block(x,z):
+	var a = absf(z)
+	if x<10.5: return false
+	if x<16.45:
+		if a>4.54: return true
+		if x>15.46 and (not opened or abs(leaves[0].rotation.y)<1.4 or a>2.31): return true
+		return false
+	if x<19.2 and a>2.31 and a<3.19: return true
+	if x<16.97 and a>2.31: return true
+	if a>15.82: return true
+	if absf(a-6)<0.89 and (x<23.55 or x>26.45): return true
+	if a>4.9 and a<6.56 and (x<23.55 or x>26.45): return true
+	if a<3 and x>32.8: return true
+	if z<-8.98 and x>29.15 and x<34.75: return true
+	if z<-14.15 and x>21 and x<29: return true
+	if x<21 and x>16.9 and absf(z+12)<1.1: return true
+	if z>14.46 or Vector2(x-25,z-11.5).length()<2.26: return true
+	return false
+
+func room_info():
+	var x = target.x
+	var z = target.z
+	var here = "court"
+	if x>10.42: here = "steps"
+	if x>12.75 and not opened: here = "entry"
+	if x>15.85: here = "hall"
+	if x>31 and abs(z)<3.35: here = "throne"
+	if z<-6.3 and x>16: here = "suite"
+	if z>6.3 and x>16: here = "library"
+	if here == zone: return
+	zone = here
+	focus_button.visible = owned and x<11
+	match zone:
+		"court": menu("Fountain court   ·   Climb the palace stairs.",["Again"])
+		"steps": menu("The palace steps" if not opened else "The palace entrance",[])
+		"entry": menu("Tap the double doors to enter.",["Open doors"])
+		"hall": menu("Great hall   ·   Bedroom to the left, library to the right.",["My room","Library","Throne"])
+		"throne": menu("The royal throne",["My room","Library","Exit"])
+		"suite": menu("Your bedroom   ·   "+gown+" gown",["Change dress","Great hall"])
+		"library": menu("Royal library",["Read book","Great hall"])
+
+func aim_at(x,z):
+	look = Vector2(atan2(target.x-x,target.z-z),0.08)
+
+func room_action(action):
+	if action=="Open doors" and zone=="entry":
+		opened = true
+		chime(154)
+		room_info()
+	elif action=="Change dress" and zone=="suite":
+		fitting = true
+		saved_pos = target
+		saved_view = look
+		target = Vector3(25,1.8,-11.44)
+		look = Vector2(0,-0.032)
+		stick = Vector2.ZERO
+		touch_move = -1
+		touch_view = -1
+		dragging = false
+		pad.hide()
+		curls.hide()
+		menu("Dressing mirror   ·   "+gown,["Rose","Sapphire","Jade","Lilac","Done"])
+	elif fitting and FABRICS.has(action):
+		change_gown(action)
+		line.text = "Dressing mirror   ·   "+gown
+		chime(660)
+	elif fitting and action=="Done":
+		fitting = false
+		target = saved_pos
+		look = saved_view
+		pad.show()
+		curls.show()
+		zone = ""
+		room_info()
+	elif action=="Read book":
+		menu("“At dusk, the rainbow mare follows the river home.”",["Great hall"])
+	elif action=="My room": aim_at(25,-6)
+	elif action=="Library": aim_at(25,6)
+	elif action=="Great hall": aim_at(25,0)
+	elif action=="Throne": aim_at(35,0)
+	elif action=="Exit": aim_at(16,0)
+
+
 func castle():
 	palace.position = Vector3.ZERO
 	# Bridge, parapets and entrance towers.
@@ -191,29 +485,35 @@ func castle():
 		box(palace,125+i*2,0.061,0,0.041,0.006,39,"837263")
 	for i in range(-9,10):
 		box(palace,149,0.062,2*i,50,0.007,0.036,"837263")
-	box(palace,175,8,0,9,16,39,STONE)
+	box(palace,181,11.93,0,21,8.14,39,STONE)
+	for end in [-1,1]:
+		box(palace,181,4,18*end,21,8,3,STONE)
 	box(palace,175,16.3,0,10,1.5,40,TILE)
-	turret(177,0,5.7,23)
+	var first = palace.get_child_count()
+	turret(177,0,5.7,15)
+	for i in range(first,palace.get_child_count()):
+		palace.get_child(i).position.y += 8
 	for i in range(-6,7):
 		for h in [4.1,9.5,13.7]:
+			if h<6 and abs(i)<=1: continue
 			box(palace,170.45,h,i*2.85,0.34,2.87,1.38,GLASS)
 			box(palace,170.21,h,i*2.85,0.12,2.87,0.12,GOLD)
 			box(palace,170.21,h+0.36,i*2.85,0.12,0.11,1.38,GOLD)
 	for i in 8:
 		box(palace,165+i*0.42,0.15+i*0.21,0,0.46,0.28,9.8,TRIM)
 	box(palace,169.25,0.9,0,2.3,1.8,9.8,TRIM)
-	box(palace,170,4.4,0,0.55,5.4,5.6,WOOD)
-	for z in [-2.7,0,2.7]:
-		box(palace,169.67,4.4,z,0.14,5.4,0.15,GOLD)
-	for y in [2,6.86]:
-		box(palace,169.66,y,0,0.12,0.16,5.6,GOLD)
+	for i in 8:
+		box(palace,165+i*0.42,0.13+i*0.105,0,0.46,0.26+0.21*i,9.75,STONE)
+		box(palace,165+i*0.42,0.30+i*0.21,0,0.46,0.035,3.8,WINE)
+	box(palace,169.2,1.82,0,2.4,0.036,3.8,WINE)
 	box(palace,169.5,8,0,2,0.68,9.9,TRIM)
 	banner(169,10.5,0)
-	batch_castle()
+	batch_castle(palace)
+	rooms()
 
-func batch_castle():
+func batch_castle(container):
 	var buckets = {}
-	for n in palace.get_children():
+	for n in container.get_children():
 		if n is MeshInstance3D and not n in fountains:
 			var key = [n.mesh,n.material_override,int(n.position.x/16)]
 			if not buckets.has(key): buckets[key] = []
@@ -230,9 +530,16 @@ func batch_castle():
 			mm.set_instance_transform(i,nodes[i].transform)
 			nodes[i].free()
 		batch.multimesh = mm
-		palace.add_child(batch)
+		container.add_child(batch)
 
 func approach_castle(dt):
+	hall.visible = road > 88
+	if opened:
+		leaves[0].rotation.y = move_toward(leaves[0].rotation.y,PI/2,1.4*dt)
+		leaves[1].rotation.y = -leaves[0].rotation.y
+	reflection.visible = fitting
+	eye.environment.fog_density = 0.003 if in_court and target.x>16 else 0.018
+	reflection.rotation.y = 0.12*sin(clock*1.6) if fitting else 0
 	var opening = smoothstep(97,115,road)
 	doors[0].rotation.y = opening*PI/2
 	doors[1].rotation.y = -opening*PI/2
@@ -544,6 +851,18 @@ func stop_at_meadow():
 	menu("Tap the gold handle to open the door.",["Drive back","Keep going","Travel on"])
 
 func try_handle(pos):
+	if outside and in_court and zone=="suite" and not fitting:
+		var dir = eye.project_ray_normal(pos)
+		if dir.z < -0.01:
+			var hit = eye.global_position + dir*((-15.1-eye.global_position.z)/dir.z)
+			if abs(hit.x-179)<3.38 and hit.y>1.8 and hit.y<5.8: room_action("Change dress")
+		return
+	if outside and in_court and zone=="entry":
+		var ray = eye.project_ray_normal(pos)
+		if ray.x>0.01:
+			var hit = eye.global_position + ray*((170-eye.global_position.x)/ray.x)
+			if abs(hit.z)<2.95 and hit.y>1.7 and hit.y<7.4: room_action("Open doors")
+		return
 	if not state in ["horse","arrived"] or eye.is_position_behind(handle.global_position): return
 	var center = eye.unproject_position(handle.global_position)
 	if absf(pos.x-center.x+44)<110 and absf(pos.y-center.y)<65:
@@ -617,7 +936,7 @@ func cross_door(dt):
 	if crossing >= 1:
 		outside = leaving
 		if leaving:
-			if in_court: look = Vector2(-0.88,0.25)
+			if in_court: look = Vector2(-1.72,0.18)
 			else: face_iris()
 			drag_pad(pad.position+Vector2(87,87))
 			pad.show()
@@ -637,7 +956,8 @@ func cross_door(dt):
 
 func meadow_menu():
 	if in_court:
-		menu("Fountain court   ·   Walk up the steps to board.",["Again"])
+		zone = ""
+		room_info()
 	elif owned:
 		menu("Iris is yours. Walk up the steps to board.",[])
 	elif close_enough:
@@ -654,6 +974,7 @@ func blocked(x,z):
 		var offset = Vector2((road+x-pony.position.x)/2.12,(z-pony.position.z)/1.14)
 		if offset.length_squared()<1: return true
 	if in_court:
+		if palace_block(x,z): return true
 		if Vector2(x,abs(z)-11.7).length()<2.86: return true
 		for tree in [-9,9]:
 			if Vector2(x-tree,abs(z)-8).length()<1.46: return true
@@ -680,15 +1001,18 @@ func wander(dt,step):
 	var count = maxi(1,ceili(motion.length()/0.08))
 	motion /= count
 	for i in count:
-		var x = clampf(target.x+motion.x,-12 if in_court else minf(-7,27-road),10 if in_court else maxf(10,39-road))
-		var z = clampf(target.z+motion.z,-13 if in_court else -8.6,13 if in_court else 3.54)
+		var x = clampf(target.x+motion.x,-12 if in_court else minf(-7,27-road),36.25 if in_court else maxf(10,39-road))
+		var z = clampf(target.z+motion.z,-15.7 if in_court else -8.6,15.7 if in_court else 3.54)
 		if not blocked(x,target.z): target.x = x
 		if not blocked(target.x,z): target.z = z
 		if abs(target.x)<0.48 and target.z >= -2.05 and target.z < -1.7 and motion.z>0 and not walking_to_iris:
 			threshold(false)
 			return
 	target.y = -0.12+0.026*sin(clock*10)*step.length()
-	if in_court: return
+	if in_court:
+		target.y += clampf((target.x-10.59)*0.5,0.06,1.80)
+		room_info()
+		return
 	var near = Vector2(target.x+road-33+0.54,target.z+5.7).length()<1.94
 	if near != close_enough:
 		close_enough = near
@@ -862,7 +1186,7 @@ func cabin():
 	ball(cup,0.15,-0.073,0.046,0.055,0.06,0.1,CREAM)
 	for i in 4:
 		ball(cup,0.12,-0.014-i*0.018,0.02,0.042,0.013,0.019,CREAM)
-	ball(cup,0.2,-0.17,0.14,0.09,0.12,0.14,SILK)
+	ball(cup,0.2,-0.17,0.14,0.09,0.12,0.14,SILK).material_override=silk
 
 func horse():
 	add_child(pony)
@@ -1031,6 +1355,7 @@ func act(action):
 			shop()
 		"Again":
 			get_tree().reload_current_scene()
+		_: room_action(action)
 
 func shop():
 	var items = ["Ribbon · 8","Pastry · 5","To the castle"]
@@ -1147,6 +1472,7 @@ func drag_pad(pos):
 	thumb.position = Vector2(59,59)+stick*58
 
 func _input(event):
+	if fitting: return
 	if event is InputEventScreenTouch:
 		if event.pressed:
 			tap_start = event.position
@@ -1193,7 +1519,7 @@ func move_body(dt,bump):
 	elif standing:
 		var step = Vector3(dir.x,0,dir.y).limit_length().rotated(Vector3.UP,look.x)
 		if outside:
-			wander(dt,step)
+			if not fitting: wander(dt,step)
 		else:
 			target += step*dt*1.35
 			target.x = clampf(target.x,-1.04,1.04)

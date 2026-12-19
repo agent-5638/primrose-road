@@ -17,7 +17,11 @@ Buy Iris to have her trot alongside you through the rest of the ride. Tap Iris t
 
 ## The royal bridge
 
-The carriage crosses the bridge, passes through the opening gates and stops in the fountain court. Swipe to take over the view at any time. Choose Find door to look at the handle, then tap it to explore the courtyard. Walk up the steps to board again. The hall beyond the courtyard is closed. Purchases last one ride.
+The carriage crosses the bridge, passes through the opening gates and stops in the fountain court. Swipe to take over the view at any time. Choose Find door to look at the handle, then tap it to explore the courtyard. Walk up the steps to board again. ## Exploring the castle
+
+Walk up the broad carpeted stairs and tap the double doors. Continue into the great hall. The room buttons turn your view toward a doorway or landmark. Use the joystick or WASD to walk there.
+
+The left doorway leads to the princess’s bedroom. Tap the wardrobe or choose Change dress to see the mirror preview. Select Rose, Jade, Sapphire or Lilac and press Done. This choice lasts for the current ride. The right doorway leads to the library, where you can read the open book. Walk straight through the hall to see the throne, or back down the steps to return to the coach. Purchases last one ride.
 
 Run the route tests from this directory with Godot on your PATH.
 
