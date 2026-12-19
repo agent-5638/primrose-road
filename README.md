@@ -16,3 +16,15 @@ Run the route tests from this directory with Godot on your PATH.
 The Primrose Road, including its scripts, scene, procedural artwork and sounds, is licensed under the GNU General Public License version 3 only (GPL-3.0-only). See [LICENSE](LICENSE) for the full terms. This game comes without any warranty.
 
 Godot Engine is separately licensed under the [MIT licence](https://godotengine.org/license/).
+
+## Android release
+
+Use Godot 4.4.1 with the matching Android release template and Android SDK configured. Run these commands in this directory with Godot and Android build tools on PATH. Supply your own signing keystore and alias.
+
+    godot --headless --import
+    godot --headless --export-release Android ../unsigned.apk
+    zipalign -f -P 16 4 ../unsigned.apk ../aligned.apk
+    apksigner sign --ks YOUR_KEYSTORE --ks-key-alias YOUR_ALIAS --out ../Primrose-Road.apk ../aligned.apk
+    apksigner verify --verbose ../Primrose-Road.apk
+
+The Android package uses the unmodified Godot 4.4.1 release template. See NOTICE.txt for the engine licence and https://github.com/godotengine/godot/tree/4.4.1-stable for its source.
