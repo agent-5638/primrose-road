@@ -158,7 +158,6 @@ void sky(){
 	box(palace,0,1.4,1.65,2,2.8,0.2,WOOD)
 	village.hide()
 
-var dress = Node3D.new()
 var standing = false
 var target = Vector3.ZERO
 var focus_button = Button.new()
@@ -264,6 +263,137 @@ func exterior():
 		box(coach,0,-1.33-i*0.18,-1.39-i*0.3,1.09,0.083,0.31,"70452d")
 		box(coach,0,-1.33-i*0.18,-1.55-i*0.3,1.09,0.039,0.022,GOLD)
 
+var driver = Node3D.new()
+var team = []
+var handle = Node3D.new()
+var tap_start = Vector2(-500,-500)
+var reverse_to = 0.0
+var door_view = false
+var cruise = 3.0
+
+func beam(parent,a,b,r,color):
+	var n = tube(parent,0,0,0,r,a.distance_to(b),color)
+	n.position = (a+b)*0.5
+	n.quaternion = Quaternion(Vector3.UP,(b-a).normalized())
+	return n
+
+func hitch():
+	door.add_child(handle)
+	handle.position = Vector3(0.52,-0.53,0.19)
+	tube(handle,0,0,-0.052,0.089,0.068,"855226").rotation.x = PI/2
+	ball(handle,0,0,0,0.065,0.065,0.055,GOLD)
+	box(handle,-0.102,0,0.028,0.204,0.048,0.052,GOLD)
+	ball(handle,-0.201,0,0.028,0.041,0.041,0.04,GOLD)
+	box(coach,2.38,-0.69,0,0.91,0.11,2.15,WOOD)
+	box(coach,2.34,-0.57,0,0.63,0.16,2.08,WINE)
+	box(coach,2.37,-0.65,0,0.94,0.028,2.19,GOLD)
+	coach.add_child(driver)
+	driver.position = Vector3(2.42,-0.50,0.50)
+	var navy = "20314a"
+	var skin = "ba7952"
+	ball(driver,0,0.28,0,0.19,0.395,0.285,navy)
+	tube(driver,0,0.57,0,0.144,0.13,GOLD)
+	ball(driver,0.04,0.79,0,0.155,0.215,0.161,skin)
+	ball(driver,0.174,0.782,0,0.058,0.045,0.041,skin)
+	ball(driver,-0.035,0.84,0,0.138,0.181,0.171,"472f26")
+	tube(driver,0.018,0.97,0,0.244,0.037,navy)
+	tube(driver,0.018,1.08,0,0.171,0.22,navy,1.13)
+	tube(driver,0.018,1.004,0,0.178,0.04,GOLD)
+	for side in [-1,1]:
+		ball(driver,0.14,0.825,side*0.095,0.017,0.016,0.019,WOOD)
+		ball(driver,0.164,0.727,side*0.046,0.032,0.023,0.067,WOOD)
+		ball(driver,0.008,0.764,side*0.154,0.037,0.049,0.028,skin)
+		ball(driver,0.056,0.506,side*0.246,0.122,0.041,0.099,GOLD)
+		beam(driver,Vector3(0,0.46,side*0.238),Vector3(0.16,0.2,side*0.274),0.081,navy)
+		beam(driver,Vector3(0.16,0.2,side*0.274),Vector3(0.44,0.31,side*0.16),0.067,navy)
+		ball(driver,0.45,0.31,side*0.16,0.07,0.07,0.072,CREAM)
+		beam(driver,Vector3(0,0,side*0.13),Vector3(0.44,0,side*0.13),0.109,navy)
+		beam(driver,Vector3(0.44,0,side*0.13),Vector3(0.41,-0.44,side*0.13),0.082,WOOD)
+		ball(driver,0.48,-0.43,side*0.13,0.148,0.068,0.081,WOOD)
+		beam(coach,Vector3(2.87,-0.19,0.5+side*0.16),Vector3(6.54,0.23,side*0.65),0.014,"482716")
+		beam(coach,Vector3(1.86,-0.9,side*0.98),Vector3(5.67,-0.60,side*1.14),0.039,"5c3726")
+		var draft = pony.duplicate()
+		add_child(draft)
+		draft.rotation.y = PI
+		draft.scale = Vector3.ONE*1.08
+		var coat = StandardMaterial3D.new()
+		coat.albedo_color = Color("88462d" if side < 0 else "4e342d")
+		var mane = StandardMaterial3D.new()
+		mane.albedo_color = Color("271d1a")
+		for n in draft.find_children("*","MeshInstance3D",true,false):
+			if n.material_override == mats[CREAM]:
+				n.material_override = coat
+			elif n.material_override != mats[WOOD]:
+				n.material_override = mane
+		for flank in [-1,1]:
+			beam(draft,Vector3(-0.49,1.58,flank*0.29),Vector3(-0.65,0.97,flank*0.32),0.065,"352023")
+			ball(draft,-0.57,1.28,flank*0.35,0.081,0.081,0.039,GOLD)
+			beam(draft,Vector3(-0.57,1.28,flank*0.35),Vector3(1.27,1.05,flank*0.41),0.024,"382124")
+			beam(draft,Vector3(-1.06,2.34,flank*0.27),Vector3(-1.26,1.89,flank*0.24),0.027,WOOD)
+			ball(draft,-1.26,1.89,flank*0.25,0.045,0.045,0.03,GOLD)
+		team.append(draft)
+
+func pull(dt,moving):
+	driver.rotation.z = -0.07+0.021*sin(road*3.8)
+	for i in team.size():
+		var draft = team[i]
+		draft.position = Vector3(road+5.23,0,1.36*i-0.68)
+		var gait = road*3.05+i*0.75
+		for j in 4:
+			var upper = draft.get_child(2+j)
+			var lower = upper.get_child(0)
+			var phase = gait + (PI if j in [1,2] else 0)
+			var bend = maxf(0,cos(phase))*0.53 if moving else 0.0
+			upper.rotation.z = lerpf(upper.rotation.z,0.38*sin(phase) if moving else 0.0,minf(dt*18,1))
+			lower.rotation.z = bend*(1 if j<2 else -1)
+			upper.position.y = 0.5*cos(upper.rotation.z)+0.522*cos(upper.rotation.z+lower.rotation.z)+0.087+0.17*bend
+		draft.get_child(6).rotation.x = 0.17*sin(clock*2.7+i)
+		draft.get_child(7).rotation.z = 0.046*sin(gait*2)+0.034*sin(clock*2+i)
+
+func stop_at_meadow():
+	state = "horse"
+	cruise = 0
+	if standing: toggle_walk()
+	door_view = true
+	walk_button.hide()
+	focus_button.hide()
+	menu("Tap the gold handle to open the door.",["Drive back","Keep going","Travel on"])
+
+func try_handle(pos):
+	if state != "horse" or eye.is_position_behind(handle.global_position): return
+	var center = eye.unproject_position(handle.global_position)
+	if absf(pos.x-center.x+44)<110 and absf(pos.y-center.y)<65:
+		door_view = false
+		chime(490)
+		threshold(true)
+
+func slow_ride():
+	state = "sighting"
+	door_view = false
+	walk_button.show()
+	focus_button.show()
+	menu("Coachman   “Shall I stop for the rainbow mare?”",["Stop here","Drive back","Travel on"])
+
+func drive(dt):
+	if state == "ride":
+		road += dt*3
+		if road >= 28:
+			road = 28
+			slow_ride()
+	elif state == "sighting":
+		cruise = move_toward(cruise,0.21,1.5*dt)
+		road += cruise*dt
+		if road >= 43:
+			road = 43
+			stop_at_meadow()
+	elif state == "reverse":
+		road = move_toward(road,reverse_to,dt*minf(1.18,0.32+absf(road-reverse_to)))
+		if is_equal_approx(road,reverse_to):
+			road = reverse_to
+			stop_at_meadow()
+	else:
+		road += dt*3
+
 func threshold(leaving):
 	standing = true
 	state = "exit" if leaving else "return"
@@ -303,6 +433,7 @@ func cross_door(dt):
 	if crossing >= 1:
 		outside = leaving
 		if leaving:
+			face_iris()
 			drag_pad(pad.position+Vector2(87,87))
 			pad.show()
 			focus_button.show()
@@ -326,24 +457,24 @@ func wander(dt,step):
 	if step.length() > 0.08:
 		walking_to_iris = false
 	if walking_to_iris:
-		var goal = Vector3(-0.64,-0.12,-4.16)
+		var goal = Vector3(33-road-0.64,-0.12,-4.16)
 		if target.z < -4.43:
-			var flank = -2.35 if target.x <= 0 else 2.35
-			goal = Vector3(flank,-0.12,target.z if abs(target.x)<2.2 else -4.3)
+			var flank = 33-road+(-2.35 if target.x <= 33-road else 2.35)
+			goal = Vector3(flank,-0.12,target.z if abs(target.x+road-33)<2.2 else -4.3)
 		target = target.move_toward(goal,dt*1.32)
 		face_iris()
 	else:
 		target += step*dt*1.65
-	target.x = clampf(target.x,-6,6)
+	target.x = clampf(target.x,minf(-6,27-road),maxf(6,39-road))
 	target.z = clampf(target.z,-8.6,-2.52)
-	var offset = Vector2(target.x,target.z+5.7)
+	var offset = Vector2(target.x+road-33,target.z+5.7)
 	var scaled = offset / Vector2(2.15,1.18)
 	if scaled.length() < 1:
 		var safe = scaled.normalized()*Vector2(2.15,1.18)
-		target.x = safe.x
+		target.x = safe.x+33-road
 		target.z = -5.7+safe.y
 	target.y = -0.12+0.026*sin(clock*10)*step.length()
-	var near = Vector2(target.x+0.54,target.z+5.7).length() < 1.94
+	var near = Vector2(target.x+road-33+0.54,target.z+5.7).length() < 1.94
 	if near != close_enough:
 		close_enough = near
 		walking_to_iris = false
@@ -427,7 +558,6 @@ func landscape():
 func cabin():
 	add_child(coach)
 	coach.add_child(eye)
-	coach.add_child(dress)
 	eye.fov = 64
 	eye.near = 0.023
 	eye.add_child(cup)
@@ -470,7 +600,16 @@ func cabin():
 			for j in 6:
 				ball(wall,s*(0.22+j*0.19),0.805,-1.095,0.48,0.13+j*0.022,0.1,WINE)
 		# Tufted velvet benches and brass rails at both ends.
-		box(wall,2,0,0,0.13,2.3,2.5,"562f27")
+		if side == 1:
+			box(wall,2,0,0,0.13,2.3,2.5,"562f27")
+		else:
+			box(wall,2,-0.83,0,0.13,0.66,2.5,WOOD)
+			box(wall,2,0.92,0,0.13,0.38,2.5,WOOD)
+			for edge in [-1,1]:
+				box(wall,2,0,edge*1.14,0.16,2.1,0.22,WOOD)
+				box(wall,1.9,0,edge*1.02,0.035,2.1,0.04,GOLD)
+			box(wall,1.91,-0.5,0,0.16,0.065,2.2,GOLD)
+			continue
 		box(wall,1.78,-0.93,0,0.6,0.48,2.35,WOOD)
 		box(wall,1.88,-0.36,0,0.14,0.87,2.27,WINE)
 		for j in range(-3,4):
@@ -497,11 +636,6 @@ func cabin():
 	light.light_color = Color("ffdda5")
 	light.light_energy = 0.28
 	light.omni_range = 3.8
-	ball(dress,0,-0.58,-0.42,0.69,0.29,0.53,SILK)
-	for i in range(-5,6):
-		ball(dress,i*0.094,-0.52,-0.48,0.09,0.23,0.38,"ef8091").rotation.y = -0.07*i
-	for i in 25:
-		ball(dress,(i-12)*0.024,-0.297+0.03*cos(i*0.52),-0.55,0.014,0.014,0.014,CREAM)
 	tube(cup,0,-0.06,0,0.13,0.009,CREAM,1.1)
 	tube(cup,0,-0.055,0,0.143,0.003,GOLD)
 	tube(cup,0,0,0,0.054,0.11,CREAM,1.57)
@@ -630,14 +764,19 @@ func act(action):
 			state = "pause"
 			menu("“Shall we stop here, Your Highness?”",["Stop here","Keep going"])
 		"Stop here":
+			if state in ["sighting","reverse"]:
+				stop_at_meadow()
+				return
 			state = "rest"
 			menu("The wheels fall silent. A moment to yourself.",["Sip tea","Keep going"])
-		"Keep going": ride()
-		"Stop for her":
-			state = "horse"
-			menu("The coachman stops beside the meadow.",["Step outside","Travel on"])
-		"Step outside":
-			if state == "horse": threshold(true)
+		"Keep going":
+			if state in ["horse","reverse"]: slow_ride()
+			else: ride()
+		"Drive back":
+			door_view = false
+			reverse_to = maxf(24,road-3.0) if road<=33.2 else 33.0
+			state = "reverse"
+			menu("Coachman   “Easy now… back we go.”",["Stop here","Keep going"])
 		"Approach Iris":
 			if outside: walking_to_iris = true
 		"Back aboard":
@@ -656,6 +795,9 @@ func act(action):
 			state = "bought"
 			meadow_menu()
 		"Travel on":
+			door_view = false
+			walk_button.show()
+			focus_button.visible = owned
 			state = "fork"
 			menu("Coachman   “The castle road or the market, Princess?”",["To the castle","Visit town"])
 		"Visit town","To the castle":
@@ -724,6 +866,7 @@ func _ready():
 	cabin()
 	group_scenery()
 	horse()
+	hitch()
 	interface()
 	ride()
 
@@ -774,9 +917,10 @@ func controls(ui,wallet):
 	pad.hide()
 
 func turn(delta):
-	look += delta*0.0036
+	look -= delta*0.0036
+	if delta.length()>0.5: door_view = false
 	look.x = wrapf(look.x,-PI,PI)
-	look.y = clampf(look.y,-1.44,1.64)
+	look.y = clampf(look.y,-0.45,1.58)
 
 func drag_pad(pos):
 	stick = ((pos-pad.position-Vector2(87,87))/58.0).limit_length()
@@ -785,6 +929,7 @@ func drag_pad(pos):
 func _input(event):
 	if event is InputEventScreenTouch:
 		if event.pressed:
+			tap_start = event.position
 			if standing and pad.get_rect().has_point(event.position):
 				touch_move = event.index
 				drag_pad(event.position)
@@ -795,6 +940,7 @@ func _input(event):
 				touch_move = -1
 				drag_pad(pad.position+Vector2(87,87))
 			if event.index == touch_view:
+				if tap_start.distance_to(event.position)<16: try_handle(event.position)
 				touch_view = -1
 	elif event is InputEventScreenDrag:
 		if event.index == touch_move:
@@ -802,6 +948,8 @@ func _input(event):
 		elif event.index == touch_view:
 			turn(event.relative)
 	elif event is InputEventMouseButton and event.device != -1:
+		if event.pressed: tap_start = event.position
+		elif dragging and tap_start.distance_to(event.position)<16: try_handle(event.position)
 		dragging = event.pressed and event.position.y > 88 and event.position.y < 615
 		if dragging and standing and pad.get_rect().has_point(event.position):
 			touch_move = -2
@@ -816,6 +964,9 @@ func _input(event):
 			turn(event.relative)
 
 func move_body(dt,bump):
+	if door_view:
+		look.x = lerp_angle(look.x,0.0,1-exp(-6*dt))
+		look.y = lerpf(look.y,-0.30,1-exp(-6*dt))
 	var dir = stick + Vector2(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W)))
 	if state in ["exit","return"]:
 		cross_door(dt)
@@ -830,10 +981,7 @@ func move_body(dt,bump):
 			target.y = 0.39+0.013*sin(clock*11)*step.length()
 	eye.position = eye.position.lerp(target,1-exp(-11*dt))
 	eye.rotation = Vector3(-0.1+look.y,look.x,0)
-	dress.position = eye.position
-	dress.rotation.y = look.x
-	dress.scale = Vector3(0.69,1.58,0.66) if standing else Vector3.ONE
-	cup.visible = (not standing or sip > 0) and abs(look.y) < 1.05
+	cup.visible = state != "horse" and (not standing or sip > 0) and abs(look.y) < 1.05
 	sway = lerpf(sway,bump,1-exp(-9*dt))
 	var vp = get_viewport().get_visible_rect().size
 	curls.scale.x = vp.x/vp.y*0.54
@@ -844,8 +992,9 @@ func trot(dt,moving):
 	var running = owned and moving
 	if owned and not outside:
 		pony.rotation.y = lerp_angle(pony.rotation.y,PI,minf(1,dt*3.3))
-		pony.position.x = road + (sin(road*0.44)-sin(33*0.44))*0.56
+		pony.position.x = move_toward(pony.position.x,road + (sin(road*0.44)-sin(33*0.44))*0.56,dt*4.8)
 		pony.position.z = move_toward(pony.position.z,-4.95,dt*0.65)
+	running = running or (owned and not outside and abs(pony.position.x-road)>1.2)
 	if running:
 		stride += dt*9.3
 	pony.position.y = 0.045*abs(sin(stride)) if running else 0.0
@@ -865,18 +1014,13 @@ func trot(dt,moving):
 
 func _process(dt):
 	clock += dt
-	var moving = state in ["ride","town","home"]
+	var moving = state in ["ride","sighting","reverse","town","home"]
 	if moving:
-		road += dt*3.0
+		drive(dt)
 		if int(road*1.6) != beat:
 			beat = int(road*1.6)
 			if sip == 0: chime(93 if beat%2 else 71)
-		if state == "ride" and road >= 33:
-			road = 33
-			state = "sighting"
-			focus_button.show()
-			menu("A rainbow mane among the wildflowers!",["Stop for her","Travel on"])
-		elif state == "town" and road >= 83:
+		if state == "town" and road >= 83:
 			road = 83
 			state = "shop"
 			shop()
@@ -889,6 +1033,7 @@ func _process(dt):
 	coach.position = Vector3(road,1.7+bump,0)
 	coach.rotation.z = sin(road*1.8)*0.009
 	move_body(dt,bump)
+	pull(dt,moving)
 	for wheel in wheels: wheel.rotation.z = -road/0.636
 	trot(dt,moving and state in ["ride","town","home"])
 	sip = maxf(0,sip-dt)

@@ -7,11 +7,11 @@ Drag horizontally or vertically to turn your head. On a phone, use landscape ori
 
 ## Meadow stop
 
-Select Stop for her and Step outside. Walk toward Iris with the joystick or choose Approach Iris. You can stroke or buy her once you get close. Back aboard returns you to the coach for the trip to town or the castle.
+The coach slows to a crawl near Iris. Tap Stop here, then tap the gold handle on the carriage door. Walk back with the joystick or choose Approach Iris. You can also ask the coachman to Drive back before getting out. You can stroke or buy her once you get close. Back aboard returns you to the coach for the trip to town or the castle.
 
 ## Inside the carriage
 
-Drag to look all the way around, up or down. Tap Stand up and drag the circle on the left to walk. Use a second finger to turn at the same time. On desktop use WASD after standing up. Sit down returns you to the window.
+Swipe in the direction you want to look. Turn right from the starting view to see the coachman and the pair of horses through the front window. Tap Stand up and drag the circle on the left to walk. Use a second finger to turn at the same time. On desktop use WASD after standing up. Sit down returns you to the window.
 
 Buy Iris to have her trot alongside you through the rest of the ride. Tap Iris to turn back toward her. She stays in the meadow if you pass her by.
 
