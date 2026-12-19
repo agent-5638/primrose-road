@@ -71,38 +71,62 @@ func ready_world():
 	var env = Environment.new()
 	env.background_mode = Environment.BG_SKY
 	var sky = Sky.new()
-	var atmosphere = ProceduralSkyMaterial.new()
-	atmosphere.sky_top_color = Color("5089d0")
-	atmosphere.sky_horizon_color = Color("ffe4c5")
+	var sky_noise = FastNoiseLite.new()
+	sky_noise.frequency = 0.023
+	sky_noise.fractal_octaves = 6
+	var atmosphere = ShaderMaterial.new()
+	atmosphere.shader = Shader.new()
+	atmosphere.shader.code = """
+shader_type sky;
+uniform sampler2D clouds : repeat_enable, filter_linear_mipmap;
+void sky(){
+ float h = max(0.0,EYEDIR.y);
+ vec2 p = EYEDIR.xz/(h+0.07)*0.084;
+ float density = texture(clouds,p).r*0.77+texture(clouds,p*3.1).r*0.23;
+ vec3 air = mix(vec3(0.65,0.70,0.73),vec3(0.17,0.31,0.47),sqrt(h));
+ vec3 mist = mix(vec3(0.53,0.59,0.64),vec3(0.9,0.85,0.76),smoothstep(0.42,0.77,density));
+ COLOR = mix(air,mist,smoothstep(0.38,0.61,density)*smoothstep(0.01,0.25,h));
+}"""
+	atmosphere.set_shader_parameter("clouds",ImageTexture.create_from_image(sky_noise.get_seamless_image(512,512)))
 	sky.sky_material = atmosphere
 	env.sky = sky
 	env.fog_sky_affect = 0.18
 	env.background_color = Color("98dbff")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("fff0fb")
-	env.ambient_light_energy = 0.42
+	env.ambient_light_energy = 0.32
 	env.fog_enabled = true
-	env.fog_light_color = Color("ffe6cd")
-	env.fog_density = 0.008
+	env.fog_light_color = Color("a0a9a7")
+	env.fog_density = 0.018
 	eye.environment = env
 	var sun = DirectionalLight3D.new()
 	add_child(sun)
-	sun.rotation_degrees = Vector3(-46,-33,0)
+	sun.rotation_degrees = Vector3(-31,-39,0)
 	sun.light_color = Color("fff0ce")
-	sun.light_energy = 0.39
+	sun.light_energy = 0.24
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 23
-	box(self,55,-0.15,-15,240,0.3,80,"799645")
-	box(self,55,0,0,200,0.03,4.2,"dca572")
+	seed(238)
+	meadow_detail()
+	box(self,55,0,0,200,0.03,4.2,"977653")
 	seed(78)
 	for i in range(-4,26):
 		var x = i*6
-		ball(self,x,-1,-34,11,randf_range(4,11),9,["6eaa92","74bda8","8eb590"][i%3])
-		ball(self,x,randf_range(7,12),-28,6,1.3,2,"fffbef")
+		ball(self,x,-1,-34,11,randf_range(4,11),9,["526e65","607970","51675f"][i%3])
+		
 		for j in 2:
-			var z = -randf_range(10,21)
+			var z = -randf_range(11,24)
+			if abs(x+j*3-83)<8 or abs(x+j*3-118)<8: z -= 10
 			tube(self,x+j*3,1.6,z,0.26,3.2,"865444",0.6)
-			var col = ["507c42","bf647a","e29590","376749"].pick_random()
+			var col = ["425c35","855461","795941","335641"].pick_random()
+			for branch in [-1,1]:
+				tube(self,x+j*3+branch*0.51,2.77,z,0.14,2.1,"684638",0.31).rotation.z = -branch*0.61
+			for k in 22:
+				var a = k*TAU/22
+				var shade = Color(col).lightened((k%4)*0.043).to_html(false)
+				var h = randf_range(2.84,5.25)
+				var r = randf_range(0.46,0.97)
+				ball(self,x+j*3+2.16*cos(a),h,z+1.86*sin(a),r,r*0.76,r,shade)
 			for k in 6:
 				var a = k*TAU/6
 				ball(self,x+j*3+1.67*cos(a),3.7+0.54*sin(k*3.4),z+1.3*sin(a),1.13,1.14,1.21,col)
@@ -111,9 +135,9 @@ func ready_world():
 		for j in 8:
 			var fx = x+randf()*6
 			var fz = -randf_range(2.4,3.8)
-			ball(self,fx,0.12,fz,0.33,0.21,0.3,"679642")
+			ball(self,fx,0.12,fz,0.22,0.15,0.21,"679642")
 			for k in 3:
-				ball(self,fx+0.13*k-0.13,0.31+randf()*0.13,fz,0.07,0.08,0.07,["fff5cd","ff6596","ffc52e"].pick_random())
+				ball(self,fx+0.13*k-0.13,0.22+randf()*0.08,fz,0.031,0.028,0.031,["fff5cd","ff6596","ffc52e"].pick_random())
 	for place in [village,palace]:
 		add_child(place)
 		place.position = Vector3(83,0,-13)
@@ -168,18 +192,222 @@ func lock_mesh(parent, points, radii, color):
 	n.material_override.cull_mode = BaseMaterial3D.CULL_DISABLED
 
 func hair():
-	for s in [-1,1]:
-		for j in 14:
+	# A continuous opaque curtain behind the individual curled highlights.
+	for side in [-1,1]:
+		var surf = SurfaceTool.new()
+		surf.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for i in 65:
+			var v = i/64.0
+			for j in 49:
+				var u = j/48.0
+				var a = 12*v+u*2.7
+				var x = 0.302+u*0.43+0.021*sin(a)+0.011*cos(19*v+u*6)
+				var z = -0.37+0.013*cos(a)+0.004*sin(j*0.95+v*5)
+				var gold = 0.35+0.14*cos(22*v+u*5)+0.15*sin(j*0.96)+0.12*sin(j*2.7)
+				surf.set_color(Color("482213").lerp(Color("ca7737"),gold).darkened(u*0.68))
+				surf.add_vertex(Vector3(side*x,0.42-0.84*v,z))
+				if i and j:
+					var k = i*49+j
+					for idx in [k-50,k-1,k,k-50,k,k-49]:
+						surf.add_index(idx)
+		var mass = part(curls,surf.commit(),Vector3.ZERO,Vector3.ONE,"582f1c")
+		var mat = StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.vertex_color_use_as_albedo = true
+		mat.vertex_color_is_srgb = true
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mass.material_override = mat
+		mass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for j in 26:
 			var points = []
 			var radii = []
-			for i in 45:
-				var t = i/44.0
-				var a = 10*t+j*0.064
-				var x = 0.307+0.032*cos(a)+0.0044*j+0.007*sin(a*2)
-				points.append(Vector3(s*x,0.42-t*(0.66+0.09*sin(j*4.1)), -0.365-0.016*sin(a)-0.005*cos(j*2.7)))
-				radii.append((0.0055+0.002*cos(j*1.6))*(1-pow(t,5))+0.0003)
-			lock_mesh(curls,points,radii,["96471f","bc682a","e09943","f5bd68","ac5623","ffcf7e","ce7729"][j%7])
+			for i in 65:
+				var v = i/64.0
+				var u = j/100.0
+				var a = 12*v+u*2.7
+				var x = 0.286+0.51*u+0.020*sin(a)+0.010*cos(19*v+u*6)
+				points.append(Vector3(side*x,0.42-0.84*v,-0.345+0.008*cos(a)+0.003*sin(j)))
+				radii.append(0.0052+0.0015*sin(j*4.3))
+			lock_mesh(curls,points,radii,["763619","a95928","b06426","dc9451","8c4220","bd7331","904521"][j%7])
 
+var door = Node3D.new()
+var outside = false
+var crossing = 0.0
+var close_enough = false
+var walking_to_iris = false
+var wheels = []
+
+func exterior():
+	coach.add_child(door)
+	door.position = Vector3(-0.55,0,-1.22)
+	box(door,0.55,-0.83,0,1.1,0.78,0.12,WOOD)
+	box(door,0.55,-0.46,0,1.1,0.075,0.21,"864733")
+	for side in [-1,1]:
+		box(door,0.55,-0.82,side*0.071,0.96,0.56,0.018,GOLD)
+		box(door,0.55,-0.82,side*0.085,0.92,0.52,0.016,WINE)
+		box(door,0.55,-0.82,side*0.10,0.18,0.18,0.016,GOLD).rotation.z = PI/4
+		box(door,0.93,-0.55,side*0.11,0.16,0.032,0.04,GOLD)
+		box(coach,0,1.12,0,4.36,0.045,2.7,GOLD)
+		box(coach,0,1.19,0,4.29,0.105,2.62,WOOD)
+		for end in [-1,1]:
+			var wheel = Node3D.new()
+			coach.add_child(wheel)
+			wheel.position = Vector3(end*1.49,-1.07,side*1.38)
+			wheels.append(wheel)
+			for i in 24:
+				var a = TAU*i/24
+				box(wheel,0.59*cos(a),0.59*sin(a),0,0.092,0.17,0.115,"372723").rotation.z = a
+				if i%2 == 0:
+					box(wheel,0.29*cos(a),0.29*sin(a),0,0.59,0.045,0.05,"805034").rotation.z = a
+			tube(wheel,0,0,0,0.128,0.22,GOLD).rotation.x = PI/2
+	for i in 2:
+		box(coach,0,-1.33-i*0.18,-1.39-i*0.3,1.09,0.083,0.31,"70452d")
+		box(coach,0,-1.33-i*0.18,-1.55-i*0.3,1.09,0.039,0.022,GOLD)
+
+func threshold(leaving):
+	standing = true
+	state = "exit" if leaving else "return"
+	crossing = 0
+	transition_from = eye.position
+	if not leaving and transition_from.z < -4.43:
+		# Start at the steps when returning from the far side of the horse.
+		transition_from = Vector3(0,-0.12,-2.62)
+	transition_look = look
+	stick = Vector2.ZERO
+	touch_move = -1
+	walking_to_iris = false
+	walk_button.hide()
+	pad.hide()
+	focus_button.hide()
+	sip = 0
+	menu("Stepping down into the meadow…" if leaving else "Climbing back aboard…",[])
+
+var transition_from = Vector3.ZERO
+var transition_look = Vector2.ZERO
+
+func cross_door(dt):
+	crossing = minf(1,crossing+dt/2.1)
+	var leaving = state == "exit"
+	var start = Vector3(0,0.38,-0.55)
+	var finish = Vector3(0,-0.12,-2.62)
+	var approach = smoothstep(0,0.32,crossing)
+	var pass_door = smoothstep(0.32,0.91,crossing)
+	var direction = 0.0 if leaving else PI
+	look.x = lerp_angle(transition_look.x,direction,approach)
+	look.y = lerpf(transition_look.y,-0.19,approach)+0.19*pass_door
+	door.rotation.y = 1.53*(smoothstep(0,0.28,crossing) if leaving else 1.0-smoothstep(0.78,1,crossing))
+	var t = pass_door if leaving else 1-pass_door
+	target = transition_from.lerp(start.lerp(finish,t),approach)
+	target.y += sin(4*PI*t)*0.043
+	eye.position = target
+	if crossing >= 1:
+		outside = leaving
+		if leaving:
+			drag_pad(pad.position+Vector2(87,87))
+			pad.show()
+			focus_button.show()
+			state = "meadow"
+			close_enough = false
+			meadow_menu()
+		else:
+			toggle_walk()
+			eye.position = Vector3.ZERO
+			act("Travel on")
+
+func meadow_menu():
+	if owned:
+		menu("Iris is yours. She’ll follow the carriage.",["Back aboard"])
+	elif close_enough:
+		menu("Iris lowers her head." if state in ["pet","bought"] else "Keeper   “Her name is Iris.”",["Stroke Iris","Buy for 50","Back aboard"])
+	else:
+		menu("Walk over to Iris in the meadow.",["Approach Iris","Back aboard"])
+
+func wander(dt,step):
+	if step.length() > 0.08:
+		walking_to_iris = false
+	if walking_to_iris:
+		var goal = Vector3(-0.64,-0.12,-4.16)
+		if target.z < -4.43:
+			var flank = -2.35 if target.x <= 0 else 2.35
+			goal = Vector3(flank,-0.12,target.z if abs(target.x)<2.2 else -4.3)
+		target = target.move_toward(goal,dt*1.32)
+		face_iris()
+	else:
+		target += step*dt*1.65
+	target.x = clampf(target.x,-6,6)
+	target.z = clampf(target.z,-8.6,-2.52)
+	var offset = Vector2(target.x,target.z+5.7)
+	var scaled = offset / Vector2(2.15,1.18)
+	if scaled.length() < 1:
+		var safe = scaled.normalized()*Vector2(2.15,1.18)
+		target.x = safe.x
+		target.z = -5.7+safe.y
+	target.y = -0.12+0.026*sin(clock*10)*step.length()
+	var near = Vector2(target.x+0.54,target.z+5.7).length() < 1.94
+	if near != close_enough:
+		close_enough = near
+		walking_to_iris = false
+		if not near: state = "meadow"
+		meadow_menu()
+
+func meadow_detail():
+	# One textured terrain material with irregular colour variation at three scales.
+	var ground = box(self,55,-0.15,-15,240,0.3,100,"799645")
+	var noise = FastNoiseLite.new()
+	noise.frequency = 0.041
+	noise.fractal_octaves = 5
+	var tex = ImageTexture.create_from_image(noise.get_seamless_image(512,512))
+	var mat = ShaderMaterial.new()
+	mat.shader = Shader.new()
+	mat.shader.code = """
+shader_type spatial;
+uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
+varying vec3 world;
+void vertex(){world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;}
+void fragment(){
+ vec2 p=world.xz;
+ float v=texture(grain,p/26.).r*0.65+texture(grain,p/3.).r*0.35;
+ float grass=texture(grain,p/0.75).r;
+ ALBEDO=mix(vec3(.13,.21,.115),vec3(.53,.58,.285),v)*(.74+.43*grass);
+ ROUGHNESS=1.;
+}"""
+	mat.set_shader_parameter("grain",tex)
+	ground.material_override = mat
+	var grass = SurfaceTool.new()
+	grass.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 11500:
+		var pos = Vector3(randf_range(24,42),0,-randf_range(2.16,10.4))
+		if abs(pos.x-33)<0.62 and pos.z > -3.2: continue
+		var h = randf_range(0.055,0.24)
+		var base = Color("3b512e").lerp(Color("909547"),randf())
+		for j in 3:
+			var side = Vector3(cos(j*2.1),0,sin(j*2.1))
+			var tip = pos+Vector3.UP*h+side*randf_range(-0.15,0.15)
+			for point in [pos-side*0.016,pos+side*0.016,tip]:
+				grass.set_color(base.lightened(0.19) if point == tip else base.darkened(0.26))
+				grass.add_vertex(point)
+	grass.generate_normals()
+	var blades = part(self,grass.commit(),Vector3.ZERO,Vector3.ONE,"526636")
+	var leaf = StandardMaterial3D.new()
+	leaf.vertex_color_use_as_albedo = true
+	leaf.vertex_color_is_srgb = true
+	leaf.cull_mode = BaseMaterial3D.CULL_DISABLED
+	blades.material_override = leaf
+	blades.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for i in 140:
+		var x = randf_range(25,41)
+		var z = -randf_range(2.7,9.0)
+		var y = randf_range(0.14,0.37)
+		tube(self,x,y*0.5,z,0.005,y,"40582c")
+		var petal = ["fff1d1","9676ad","e3b057","bb5873"].pick_random()
+		for j in 5:
+			ball(self,x+0.026*cos(j*TAU/5),y,z+0.026*sin(j*TAU/5),0.019,0.012,0.02,petal)
+		ball(self,x,y+0.007,z,0.014,0.014,0.014,"c58931")
+	for i in range(-4,6):
+		var x = 33+i*2.7
+		box(self,x,0.55,-9.4,0.145,1.1,0.14,"604632")
+		for y in [0.44,0.86]:
+			box(self,x+1.35,y,-9.4,2.7,0.098,0.063,"896342")
 func landscape():
 	for i in range(-5,28):
 		var x = i*5
@@ -205,6 +433,7 @@ func cabin():
 	eye.add_child(cup)
 	eye.add_child(curls)
 	hair()
+	exterior()
 	landscape()
 	# Floor, inlaid carpet, ceiling and opposite windows.
 	box(coach,0,-1.23,0,4.2,0.12,2.52,"523123")
@@ -216,12 +445,17 @@ func cabin():
 		var wall = Node3D.new()
 		coach.add_child(wall)
 		wall.rotation.y = side*PI
-		box(wall,0,-0.83,-1.22,4.13,0.78,0.12,WOOD)
+		for end in [-1,1]:
+			box(wall,end*1.31,-0.83,-1.22,1.52,0.78,0.12,WOOD)
+			box(wall,end*1.31,-0.46,-1.19,1.52,0.075,0.21,"864733")
+		if side == 1:
+			box(wall,0,-0.83,-1.22,1.1,0.78,0.12,WOOD)
 		box(wall,0,0.9,-1.22,4.13,0.38,0.12,WOOD)
-		for y in [-0.46,0.72]:
+		for y in [0.72]:
 			box(wall,0,y,-1.19,4.1,0.075,0.21,"864733")
 			box(wall,0,y,-1.08,4.1,0.017,0.018,GOLD)
 		for j in range(-3,4):
+			if abs(j)<2 and side==0: continue
 			box(wall,j*0.55,-0.81,-1.15,0.51,0.53,0.032,"8b553b")
 			box(wall,j*0.55,-0.81,-1.125,0.465,0.49,0.024,"5a2c25")
 			box(wall,j*0.55,-0.81,-1.1,0.08,0.08,0.025,GOLD).rotation.z = PI/4
@@ -401,18 +635,26 @@ func act(action):
 		"Keep going": ride()
 		"Stop for her":
 			state = "horse"
-			menu("Keeper   “Would you like to meet Iris?”",["Stroke Iris","Buy for 50","Travel on"])
+			menu("The coachman stops beside the meadow.",["Step outside","Travel on"])
+		"Step outside":
+			if state == "horse": threshold(true)
+		"Approach Iris":
+			if outside: walking_to_iris = true
+		"Back aboard":
+			if outside: threshold(false)
 		"Stroke Iris":
+			if not outside or not close_enough: return
 			state = "pet"
+			face_iris()
 			chime(620)
-			menu("Iris leans into your palm.",["Buy for 50","Travel on"])
+			meadow_menu()
 		"Buy for 50":
-			if owned or coins < 50: return
+			if not outside or not close_enough or owned or coins < 50: return
 			coins -= 50
 			owned = true
 			chime(860)
 			state = "bought"
-			menu("Keeper   “Iris will run alongside you.”",["Travel on"])
+			meadow_menu()
 		"Travel on":
 			state = "fork"
 			menu("Coachman   “The castle road or the market, Princess?”",["To the castle","Visit town"])
@@ -487,6 +729,9 @@ func _ready():
 
 func face_iris():
 	var diff = pony.position - Vector3(road,1.7,0) - eye.position
+	if outside:
+		diff.x -= 1.49 if state == "pet" else 0.74
+		diff.y += 0.32
 	look.x = atan2(-diff.x,-diff.z)
 	look.y = 0.1+atan2(diff.y+1.25,Vector2(diff.x,diff.z).length())
 
@@ -572,12 +817,17 @@ func _input(event):
 
 func move_body(dt,bump):
 	var dir = stick + Vector2(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W)))
-	if standing:
+	if state in ["exit","return"]:
+		cross_door(dt)
+	elif standing:
 		var step = Vector3(dir.x,0,dir.y).limit_length().rotated(Vector3.UP,look.x)
-		target += step*dt*1.35
-		target.x = clampf(target.x,-1.04,1.04)
-		target.z = clampf(target.z,-0.66,0.66)
-		target.y = 0.39+0.013*sin(clock*11)*step.length()
+		if outside:
+			wander(dt,step)
+		else:
+			target += step*dt*1.35
+			target.x = clampf(target.x,-1.04,1.04)
+			target.z = clampf(target.z,-0.66,0.66)
+			target.y = 0.39+0.013*sin(clock*11)*step.length()
 	eye.position = eye.position.lerp(target,1-exp(-11*dt))
 	eye.rotation = Vector3(-0.1+look.y,look.x,0)
 	dress.position = eye.position
@@ -585,12 +835,14 @@ func move_body(dt,bump):
 	dress.scale = Vector3(0.69,1.58,0.66) if standing else Vector3.ONE
 	cup.visible = (not standing or sip > 0) and abs(look.y) < 1.05
 	sway = lerpf(sway,bump,1-exp(-9*dt))
+	var vp = get_viewport().get_visible_rect().size
+	curls.scale.x = vp.x/vp.y*0.54
 	curls.position = Vector3(sin(clock*2)*0.006,sway-bump,0)
 	curls.rotation.z = 0.024*sin(clock*1.6)+0.4*(sway-bump)
 
 func trot(dt,moving):
 	var running = owned and moving
-	if owned:
+	if owned and not outside:
 		pony.rotation.y = lerp_angle(pony.rotation.y,PI,minf(1,dt*3.3))
 		pony.position.x = road + (sin(road*0.44)-sin(33*0.44))*0.56
 		pony.position.z = move_toward(pony.position.z,-4.95,dt*0.65)
@@ -609,7 +861,7 @@ func trot(dt,moving):
 		upper.position.y = 0.5*cos(upper.rotation.z)+0.522*cos(lower_angle)+0.075+0.16*bend-pony.position.y
 	tail.rotation.x = 0.21*sin(clock*3)
 	tail.rotation.z = 0.12*sin(clock*4)+(0.23 if running else 0.0)
-	head.rotation.z = 0.055*sin(clock*2)+(0.58 if state == "pet" else 0.0)+(0.08*sin(stride*2) if running else 0.0)
+	head.rotation.z = 0.055*sin(clock*2)+(0.58 if state in ["pet","bought"] else 0.0)+(0.08*sin(stride*2) if running else 0.0)
 
 func _process(dt):
 	clock += dt
@@ -637,6 +889,7 @@ func _process(dt):
 	coach.position = Vector3(road,1.7+bump,0)
 	coach.rotation.z = sin(road*1.8)*0.009
 	move_body(dt,bump)
+	for wheel in wheels: wheel.rotation.z = -road/0.636
 	trot(dt,moving and state in ["ride","town","home"])
 	sip = maxf(0,sip-dt)
 	var lift = sin(PI*sip/2.3)
