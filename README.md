@@ -5,7 +5,13 @@ Import project.godot and press F5. The 3D scene, props and sounds are generated 
 
 Drag horizontally or vertically to turn your head. On a phone, use landscape orientation and Godot's default touch-to-mouse emulation. Tap the dialogue choices or use a mouse. The ride pauses at the rainbow horse so you can take your time. You can spend 50 of your 80 gold on Iris, shop in town, or go straight home. Choose Again at the castle to start fresh.
 
-This is a seated prototype. Interactions use dialogue choices. The keeper and coachman are offscreen. Purchases last one ride. The castle is the end of the demo.
+## Inside the carriage
+
+Drag to look all the way around, up or down. Tap Stand up and drag the circle on the left to walk. Use a second finger to turn at the same time. On desktop use WASD after standing up. Sit down returns you to the window.
+
+Buy Iris to have her trot alongside you through the rest of the ride. Tap Iris to turn back toward her. She stays in the meadow if you pass her by.
+
+Interactions use dialogue choices. The keeper and coachman are offscreen. Purchases last one ride. The castle is the end of the demo.
 
 Run the route tests from this directory with Godot on your PATH.
 

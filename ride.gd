@@ -69,23 +69,30 @@ func tube(p,x,y,z,r,h,col,top=1.0):
 
 func ready_world():
 	var env = Environment.new()
-	env.background_mode = Environment.BG_COLOR
+	env.background_mode = Environment.BG_SKY
+	var sky = Sky.new()
+	var atmosphere = ProceduralSkyMaterial.new()
+	atmosphere.sky_top_color = Color("5089d0")
+	atmosphere.sky_horizon_color = Color("ffe4c5")
+	sky.sky_material = atmosphere
+	env.sky = sky
+	env.fog_sky_affect = 0.18
 	env.background_color = Color("98dbff")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("fff0fb")
-	env.ambient_light_energy = 0.39
+	env.ambient_light_energy = 0.42
 	env.fog_enabled = true
 	env.fog_light_color = Color("ffe6cd")
-	env.fog_density = 0.013
+	env.fog_density = 0.008
 	eye.environment = env
 	var sun = DirectionalLight3D.new()
 	add_child(sun)
 	sun.rotation_degrees = Vector3(-46,-33,0)
 	sun.light_color = Color("fff0ce")
-	sun.light_energy = 0.50
+	sun.light_energy = 0.39
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 23
-	box(self,55,-0.15,-15,240,0.3,80,"99c661")
+	box(self,55,-0.15,-15,240,0.3,80,"799645")
 	box(self,55,0,0,200,0.03,4.2,"dca572")
 	seed(78)
 	for i in range(-4,26):
@@ -95,12 +102,15 @@ func ready_world():
 		for j in 2:
 			var z = -randf_range(10,21)
 			tube(self,x+j*3,1.6,z,0.26,3.2,"865444",0.6)
-			var col = ["62974d","e98899","ffabb3","498960"].pick_random()
+			var col = ["507c42","bf647a","e29590","376749"].pick_random()
+			for k in 6:
+				var a = k*TAU/6
+				ball(self,x+j*3+1.67*cos(a),3.7+0.54*sin(k*3.4),z+1.3*sin(a),1.13,1.14,1.21,col)
 			for k in 3:
 				ball(self,x+j*3+k-1,3.5+sin(k*1.6),z,1.6,1.8,1.5,col)
 		for j in 8:
 			var fx = x+randf()*6
-			var fz = -randf_range(2.4,4.4)
+			var fz = -randf_range(2.4,3.8)
 			ball(self,fx,0.12,fz,0.33,0.21,0.3,"679642")
 			for k in 3:
 				ball(self,fx+0.13*k-0.13,0.31+randf()*0.13,fz,0.07,0.08,0.07,["fff5cd","ff6596","ffc52e"].pick_random())
@@ -124,33 +134,140 @@ func ready_world():
 	box(palace,0,1.4,1.65,2,2.8,0.2,WOOD)
 	village.hide()
 
+var dress = Node3D.new()
+var standing = false
+var target = Vector3.ZERO
+var focus_button = Button.new()
+var walk_button = Button.new()
+var pad = Panel.new()
+var thumb = Panel.new()
+var stick = Vector2.ZERO
+var touch_move = -1
+var touch_view = -1
+var legs = []
+var tail = Node3D.new()
+var stride = 0.0
+var sway = 0.0
+
+# Sweep an elliptical cross section along each lock of hair.
+func lock_mesh(parent, points, radii, color):
+	var surface = SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in points.size():
+		for j in 10:
+			var a = TAU*j/10
+			surface.add_vertex(points[i]+Vector3(cos(a),0,0.65*sin(a))*radii[i])
+			if i:
+				var u = (i-1)*10+j
+				var v = (i-1)*10+(j+1)%10
+				for idx in [u,u+10,v,v,u+10,v+10]:
+					surface.add_index(idx)
+	surface.generate_normals()
+	var n = part(parent,surface.commit(),Vector3.ZERO,Vector3.ONE,color)
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.material_override.cull_mode = BaseMaterial3D.CULL_DISABLED
+
+func hair():
+	for s in [-1,1]:
+		for j in 14:
+			var points = []
+			var radii = []
+			for i in 45:
+				var t = i/44.0
+				var a = 10*t+j*0.064
+				var x = 0.307+0.032*cos(a)+0.0044*j+0.007*sin(a*2)
+				points.append(Vector3(s*x,0.42-t*(0.66+0.09*sin(j*4.1)), -0.365-0.016*sin(a)-0.005*cos(j*2.7)))
+				radii.append((0.0055+0.002*cos(j*1.6))*(1-pow(t,5))+0.0003)
+			lock_mesh(curls,points,radii,["96471f","bc682a","e09943","f5bd68","ac5623","ffcf7e","ce7729"][j%7])
+
+func landscape():
+	for i in range(-5,28):
+		var x = i*5
+		ball(self,x,-2,32,12,randf_range(6,12),11,"618d83")
+		var z = randf_range(8,18)
+		tube(self,x,1.8,z,0.28,3.6,"674031",0.6)
+		for j in 4:
+			ball(self,x+cos(j*2)*1.3,3.1+j*0.47,z+sin(j*2),1.8,1.8,1.6,["477653","609653","89ad59","a9c577"][j])
+		box(self,x,0.55,4,0.14,1.1,0.14,"846044")
+		for y in [0.35,0.83]:
+			box(self,x+2.5,y,4,5,0.12,0.08,"b08a5d")
+		for j in 5:
+			ball(self,x+j,0.2,5+randf(),0.89,randf_range(0.35,1.05),0.7,["759140","56763a","849f47"].pick_random())
+	for z in [-1.25,1.25]:
+		box(self,55,0.019,z,200,0.01,0.19,"af8054")
+
 func cabin():
 	add_child(coach)
 	coach.add_child(eye)
+	coach.add_child(dress)
 	eye.fov = 64
+	eye.near = 0.023
 	eye.add_child(cup)
 	eye.add_child(curls)
-	box(coach,0,-1.03,-1,5,1.04,0.18,WOOD)
-	box(coach,0,0.84,-1,5,0.8,0.2,WOOD)
-	for y in [-0.5,0.44]:
-		box(coach,0,y,-1,3,0.06,0.26,GOLD)
-		box(coach,0,y,-0.856,3,0.024,0.035,"fff1a1")
-	for s in [-1,1]:
-		box(coach,s*1.58,0,-1,1.25,2.8,0.16,WOOD)
-		for i in 8:
-			ball(coach,s*(0.78+i*0.065),0.18,-0.86+i*0.004,0.097,0.71,0.1,WINE if i%2 else "9e294d").rotation.z = s*0.28
-		ball(coach,s*0.86,-0.18,-0.84,0.27,0.043,0.16,GOLD)
-		for i in 4:
-			ball(coach,s*(0.22+i*0.27),0.49,-0.88,0.49,0.14+i*0.025,0.14,WINE)
-		for j in 3:
-			for i in 30:
-				var x = 0.29+0.024*j+0.038*sin(i*0.27+j*0.55)
-				ball(curls,s*x,0.14-i*0.017,-0.39-j*0.02,0.027,0.061,0.024,["be602c","ffbb55","ee9135"][j])
-	ball(coach,0,-0.58,-0.42,0.69,0.29,0.53,SILK)
+	hair()
+	landscape()
+	# Floor, inlaid carpet, ceiling and opposite windows.
+	box(coach,0,-1.23,0,4.2,0.12,2.52,"523123")
+	box(coach,0,1.1,0,4.2,0.14,2.52,"50212d")
+	for i in 4:
+		box(coach,0,-1.16+i*0.006,0,2.94-i*0.12,0.01,1.97-i*0.12,[WOOD,GOLD,WINE,"79263f"][i])
+		box(coach,0,1.023-i*0.008,0,3.92-i*0.14,0.01,2.28-i*0.14,[GOLD,WOOD,GOLD,"693041"][i])
+	for side in 2:
+		var wall = Node3D.new()
+		coach.add_child(wall)
+		wall.rotation.y = side*PI
+		box(wall,0,-0.83,-1.22,4.13,0.78,0.12,WOOD)
+		box(wall,0,0.9,-1.22,4.13,0.38,0.12,WOOD)
+		for y in [-0.46,0.72]:
+			box(wall,0,y,-1.19,4.1,0.075,0.21,"864733")
+			box(wall,0,y,-1.08,4.1,0.017,0.018,GOLD)
+		for j in range(-3,4):
+			box(wall,j*0.55,-0.81,-1.15,0.51,0.53,0.032,"8b553b")
+			box(wall,j*0.55,-0.81,-1.125,0.465,0.49,0.024,"5a2c25")
+			box(wall,j*0.55,-0.81,-1.1,0.08,0.08,0.025,GOLD).rotation.z = PI/4
+		for s in [-1,1]:
+			box(wall,s*1.71,0,-1.22,0.7,2.2,0.12,WOOD)
+			for i in 10:
+				var x = s*(1.17+i*0.047)
+				var col = ["822444","a93350","69182e"][i%3]
+				ball(wall,x,0.4,-1.09,0.074,0.63,0.075,col).rotation.z = s*0.32
+				ball(wall,x+s*0.11,-0.3,-1.09,0.078,0.34,0.078,col).rotation.z = -s*0.3
+			ball(wall,s*1.5,-0.075,-1.06,0.27,0.04,0.125,GOLD)
+			for j in 6:
+				ball(wall,s*(0.22+j*0.19),0.805,-1.095,0.48,0.13+j*0.022,0.1,WINE)
+		# Tufted velvet benches and brass rails at both ends.
+		box(wall,2,0,0,0.13,2.3,2.5,"562f27")
+		box(wall,1.78,-0.93,0,0.6,0.48,2.35,WOOD)
+		box(wall,1.88,-0.36,0,0.14,0.87,2.27,WINE)
+		for j in range(-3,4):
+			ball(wall,1.73,-0.65,j*0.31,0.34,0.125,0.35,"9f3045")
+			ball(wall,1.8,-0.31,j*0.31,0.12,0.46,0.215,"89213b")
+			ball(wall,1.68,-0.24,j*0.31,0.022,0.022,0.022,GOLD)
+		for y in [0.18,0.89]:
+			box(wall,1.91,y,0,0.055,0.029,2.4,GOLD)
+		for z in [-0.9,0.9]:
+			tube(wall,1.78,0.47,z,0.09,0.31,"ffda91")
+			for y in [0.29,0.65]:
+				tube(wall,1.78,y,z,0.118,0.075,GOLD)
+		for i in 5:
+			ball(wall,1.925,0.51,0,0.02,0.24,0.062,GOLD).rotation.x = i*PI/5
+		ball(wall,1.89,0.51,0,0.045,0.093,0.093,"c64155")
+	for i in 12:
+		var angle = TAU*i/12
+		ball(coach,0.25*cos(angle),0.976,0.25*sin(angle),0.11,0.035,0.11,GOLD)
+	tube(coach,0,0.96,0,0.23,0.046,WOOD)
+	ball(coach,0,0.94,0,0.184,0.082,0.184,"ffedc1")
+	var light = OmniLight3D.new()
+	coach.add_child(light)
+	light.position.y = 0.78
+	light.light_color = Color("ffdda5")
+	light.light_energy = 0.28
+	light.omni_range = 3.8
+	ball(dress,0,-0.58,-0.42,0.69,0.29,0.53,SILK)
 	for i in range(-5,6):
-		ball(coach,i*0.094,-0.52,-0.48,0.09,0.23,0.38,"ef8091").rotation.y = -0.07*i
+		ball(dress,i*0.094,-0.52,-0.48,0.09,0.23,0.38,"ef8091").rotation.y = -0.07*i
 	for i in 25:
-		ball(coach,(i-12)*0.024,-0.297+0.03*cos(i*0.52),-0.55,0.014,0.014,0.014,CREAM)
+		ball(dress,(i-12)*0.024,-0.297+0.03*cos(i*0.52),-0.55,0.014,0.014,0.014,CREAM)
 	tube(cup,0,-0.06,0,0.13,0.009,CREAM,1.1)
 	tube(cup,0,-0.055,0,0.143,0.003,GOLD)
 	tube(cup,0,0,0,0.054,0.11,CREAM,1.57)
@@ -171,10 +288,21 @@ func horse():
 	ball(pony,0.55,1.2,0,0.47,0.47,0.39,CREAM)
 	for s in [-1,1]:
 		for t in [-1,1]:
-			var x = 0.62*s+0.09*t
-			tube(pony,x,0.59,t*0.2,0.068,1.06,CREAM,1.75)
-			ball(pony,x,0.94,t*0.2,0.18,0.35,0.15,CREAM)
-			tube(pony,x,0.09,t*0.2,0.109,0.17,"54304a",0.74)
+			var upper = Node3D.new()
+			pony.add_child(upper)
+			upper.position = Vector3(0.62*s+0.06*t,1.09,t*0.2)
+			var lower = Node3D.new()
+			upper.add_child(lower)
+			lower.position.y = -0.5
+			legs.append(upper)
+			ball(upper,0,-0.03,0,0.165,0.31,0.15,CREAM)
+			tube(upper,0,-0.27,0,0.078,0.48,CREAM,1.48)
+			ball(lower,0,0,0,0.09,0.094,0.085,CREAM)
+			tube(lower,0,-0.234,0,0.061,0.49,CREAM,1.12)
+			ball(lower,0,-0.45,0,0.082,0.088,0.08,CREAM)
+			tube(lower,-0.018,-0.522,0,0.103,0.136,"54304a",0.73)
+	pony.add_child(tail)
+	tail.position = Vector3(0.79,1.45,0)
 	pony.add_child(head)
 	head.position = Vector3(-0.54,1.3,0)
 	ball(head,-0.23,0.32,0,0.31,0.69,0.295,CREAM).rotation.z = 0.52
@@ -187,8 +315,9 @@ func horse():
 		ball(head,-0.72,0.89,0.285*s,0.018,0.02,0.01,"ffffff")
 		ball(head,-1.09,0.56,0.19*s,0.035,0.025,0.02,WOOD)
 	for i in 7:
-		ball(head,-0.33+i*0.09,0.96-i*0.12,0.19,0.12,0.28,0.136,RAINBOW[i]).rotation.z = 0.31
-		ball(pony,0.95+i*0.064,0.84+i*0.045,0.04,0.104,0.63-i*0.022,0.14,RAINBOW[6-i]).rotation.z = 0.46
+		for side in [-1,1]:
+			ball(head,-0.33+i*0.09,0.96-i*0.12,side*0.19,0.12,0.28,0.136,RAINBOW[i]).rotation.z = 0.31
+		ball(tail,0.16+i*0.064,-0.61+i*0.045,0.04,0.104,0.63-i*0.022,0.14,RAINBOW[6-i]).rotation.z = 0.46
 
 func panel(bg):
 	var style = StyleBoxFlat.new()
@@ -233,6 +362,7 @@ func interface():
 	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	strip.add_child(bar)
 	bar.add_theme_constant_override("separation",12)
+	controls(ui,wallet)
 
 func menu(message,actions):
 	line.text = message
@@ -271,7 +401,7 @@ func act(action):
 		"Keep going": ride()
 		"Stop for her":
 			state = "horse"
-			menu("Keeper   “Her name is Iris. Would you like to meet her?”",["Stroke Iris","Buy for 50","Travel on"])
+			menu("Keeper   “Would you like to meet Iris?”",["Stroke Iris","Buy for 50","Travel on"])
 		"Stroke Iris":
 			state = "pet"
 			chime(620)
@@ -282,7 +412,7 @@ func act(action):
 			owned = true
 			chime(860)
 			state = "bought"
-			menu("Keeper   “I’ll take Iris to the royal stables.”",["Travel on"])
+			menu("Keeper   “Iris will run alongside you.”",["Travel on"])
 		"Travel on":
 			state = "fork"
 			menu("Coachman   “The castle road or the market, Princess?”",["To the castle","Visit town"])
@@ -290,9 +420,9 @@ func act(action):
 			state = "town" if action == "Visit town" else "home"
 			if state == "home" and road >= 82:
 				palace.position.x = 118
+			focus_button.visible = owned
 			village.visible = state == "town"
 			palace.visible = not village.visible
-			look = Vector2.ZERO
 			menu("The market road" if village.visible else "Homeward through the orchard",["Sip tea"])
 		"Ribbon · 8","Pastry · 5":
 			if action in goods: return
@@ -321,21 +451,165 @@ func chime(hz):
 	sound.stream = stream
 	sound.play()
 
+# Batch repeated static shapes in short sections for mobile rendering.
+func group_scenery():
+	var groups = {}
+	for n in get_children():
+		if n is MeshInstance3D and n.mesh == sphere:
+			var key = Vector3i(floori(n.position.x/12),signi(int(n.position.z)),n.material_override.get_instance_id() & 0x7fffffff)
+			if not groups.has(key):
+				groups[key] = []
+			groups[key].append(n)
+	for nodes in groups.values():
+		if nodes.size() < 4: continue
+		var m = MultiMesh.new()
+		m.transform_format = MultiMesh.TRANSFORM_3D
+		m.mesh = sphere
+		m.instance_count = nodes.size()
+		var batch = MultiMeshInstance3D.new()
+		batch.material_override = nodes[0].material_override
+		for i in nodes.size():
+			m.set_instance_transform(i,nodes[i].transform)
+			nodes[i].free()
+		batch.multimesh = m
+		add_child(batch)
+
 func _ready():
-	sphere.radial_segments = 12
-	sphere.rings = 7
+	sphere.radial_segments = 14
+	sphere.rings = 10
 	add_child(sound)
 	ready_world()
 	cabin()
+	group_scenery()
 	horse()
 	interface()
 	ride()
 
-func _unhandled_input(event):
-	if event is InputEventMouseButton:
-		dragging = event.pressed
-	if event is InputEventMouseMotion and dragging:
-		look = (look+event.relative*0.002).clamp(Vector2(-0.56,-0.32),Vector2(0.56,0.28))
+func face_iris():
+	var diff = pony.position - Vector3(road,1.7,0) - eye.position
+	look.x = atan2(-diff.x,-diff.z)
+	look.y = 0.1+atan2(diff.y+1.25,Vector2(diff.x,diff.z).length())
+
+func toggle_walk():
+	standing = not standing
+	walk_button.text = "Sit down" if standing else "Stand up"
+	pad.visible = standing
+	stick = Vector2.ZERO
+	touch_move = -1
+	thumb.position = Vector2(59,59)
+	if not standing:
+		target = Vector3.ZERO
+		look = Vector2.ZERO
+
+func controls(ui,wallet):
+	walk_button.text = "Stand up"
+	walk_button.add_theme_font_size_override("font_size",24)
+	walk_button.add_theme_stylebox_override("normal",panel(WINE))
+	walk_button.pressed.connect(toggle_walk)
+	wallet.add_child(walk_button)
+	focus_button.text = "Iris"
+	focus_button.add_theme_font_size_override("font_size",24)
+	focus_button.add_theme_stylebox_override("normal",panel(WINE))
+	focus_button.pressed.connect(face_iris)
+	wallet.add_child(focus_button)
+	focus_button.hide()
+	wallet.add_theme_constant_override("separation",14)
+	ui.add_child(pad)
+	pad.position = Vector2(42,413)
+	pad.size = Vector2(174,174)
+	pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pad.add_child(thumb)
+	thumb.position = Vector2(59,59)
+	thumb.size = Vector2(56,56)
+	thumb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for node in [pad,thumb]:
+		var style = panel("441c36aa" if node == pad else "fce5bcd9")
+		style.set_corner_radius_all(90)
+		node.add_theme_stylebox_override("panel",style)
+	pad.hide()
+
+func turn(delta):
+	look += delta*0.0036
+	look.x = wrapf(look.x,-PI,PI)
+	look.y = clampf(look.y,-1.44,1.64)
+
+func drag_pad(pos):
+	stick = ((pos-pad.position-Vector2(87,87))/58.0).limit_length()
+	thumb.position = Vector2(59,59)+stick*58
+
+func _input(event):
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			if standing and pad.get_rect().has_point(event.position):
+				touch_move = event.index
+				drag_pad(event.position)
+			elif event.position.y > 88 and event.position.y < 615:
+				touch_view = event.index
+		else:
+			if event.index == touch_move:
+				touch_move = -1
+				drag_pad(pad.position+Vector2(87,87))
+			if event.index == touch_view:
+				touch_view = -1
+	elif event is InputEventScreenDrag:
+		if event.index == touch_move:
+			drag_pad(event.position)
+		elif event.index == touch_view:
+			turn(event.relative)
+	elif event is InputEventMouseButton and event.device != -1:
+		dragging = event.pressed and event.position.y > 88 and event.position.y < 615
+		if dragging and standing and pad.get_rect().has_point(event.position):
+			touch_move = -2
+			drag_pad(event.position)
+		elif not event.pressed and touch_move == -2:
+			touch_move = -1
+			drag_pad(pad.position+Vector2(87,87))
+	elif event is InputEventMouseMotion and dragging and event.device != -1:
+		if touch_move == -2:
+			drag_pad(event.position)
+		else:
+			turn(event.relative)
+
+func move_body(dt,bump):
+	var dir = stick + Vector2(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W)))
+	if standing:
+		var step = Vector3(dir.x,0,dir.y).limit_length().rotated(Vector3.UP,look.x)
+		target += step*dt*1.35
+		target.x = clampf(target.x,-1.04,1.04)
+		target.z = clampf(target.z,-0.66,0.66)
+		target.y = 0.39+0.013*sin(clock*11)*step.length()
+	eye.position = eye.position.lerp(target,1-exp(-11*dt))
+	eye.rotation = Vector3(-0.1+look.y,look.x,0)
+	dress.position = eye.position
+	dress.rotation.y = look.x
+	dress.scale = Vector3(0.69,1.58,0.66) if standing else Vector3.ONE
+	cup.visible = (not standing or sip > 0) and abs(look.y) < 1.05
+	sway = lerpf(sway,bump,1-exp(-9*dt))
+	curls.position = Vector3(sin(clock*2)*0.006,sway-bump,0)
+	curls.rotation.z = 0.024*sin(clock*1.6)+0.4*(sway-bump)
+
+func trot(dt,moving):
+	var running = owned and moving
+	if owned:
+		pony.rotation.y = lerp_angle(pony.rotation.y,PI,minf(1,dt*3.3))
+		pony.position.x = road + (sin(road*0.44)-sin(33*0.44))*0.56
+		pony.position.z = move_toward(pony.position.z,-4.95,dt*0.65)
+	if running:
+		stride += dt*9.3
+	pony.position.y = 0.045*abs(sin(stride)) if running else 0.0
+	for i in legs.size():
+		var phase = stride + (PI if i in [1,2] else 0.0)
+		var upper = legs[i]
+		var lower = upper.get_child(0)
+		var angle = 0.39*sin(phase) if running else 0.0
+		upper.rotation.z = lerpf(upper.rotation.z,angle,minf(1,dt*20))
+		var bend = maxf(0,cos(phase))*0.58 if running else 0.0
+		lower.rotation.z = lerpf(lower.rotation.z,bend*(1 if i < 2 else -1),minf(1,dt*20))
+		var lower_angle = upper.rotation.z+lower.rotation.z
+		upper.position.y = 0.5*cos(upper.rotation.z)+0.522*cos(lower_angle)+0.075+0.16*bend-pony.position.y
+	tail.rotation.x = 0.21*sin(clock*3)
+	tail.rotation.z = 0.12*sin(clock*4)+(0.23 if running else 0.0)
+	head.rotation.z = 0.055*sin(clock*2)+(0.58 if state == "pet" else 0.0)+(0.08*sin(stride*2) if running else 0.0)
 
 func _process(dt):
 	clock += dt
@@ -348,7 +622,7 @@ func _process(dt):
 		if state == "ride" and road >= 33:
 			road = 33
 			state = "sighting"
-			look = Vector2.ZERO
+			focus_button.show()
 			menu("A rainbow mane among the wildflowers!",["Stop for her","Travel on"])
 		elif state == "town" and road >= 83:
 			road = 83
@@ -357,14 +631,13 @@ func _process(dt):
 		elif state == "home" and road >= palace.position.x:
 			road = palace.position.x
 			state = "arrived"
-			if owned: pony.position = Vector3(road-2,0,-6)
-			menu("Welcome home, Princess."+(" Iris is waiting for you!" if owned else ""),["Again"])
+			
+			menu("Welcome home, Princess."+(" Iris is here!" if owned else ""),["Again"])
 	var bump = (sin(road*4.8)*0.016+pow(abs(sin(road*1.14)),16)*0.065) if moving else 0.0
 	coach.position = Vector3(road,1.7+bump,0)
 	coach.rotation.z = sin(road*1.8)*0.009
-	eye.rotation = Vector3(-0.1+look.y,look.x,0)
-	curls.position = Vector3(sin(clock*3)*0.009,-bump*0.9,0)
-	head.rotation.z = 0.08*sin(clock*2)+ (0.65 if state == "pet" else 0.0)
+	move_body(dt,bump)
+	trot(dt,moving and state in ["ride","town","home"])
 	sip = maxf(0,sip-dt)
 	var lift = sin(PI*sip/2.3)
 	cup.position = Vector3(0.17,-0.208,-0.57).lerp(Vector3(0,-0.108,-0.205),lift)

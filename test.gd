@@ -7,6 +7,33 @@ func _initialize():
 	root.add_child(game)
 	await process_frame
 	game.set_process(false)
+	game.toggle_walk()
+	assert(game.standing and game.pad.visible)
+	var touch = InputEventScreenTouch.new()
+	touch.index = 0
+	touch.position = Vector2(187,500)
+	touch.pressed = true
+	game._input(touch)
+	game.move_body(2,0)
+	assert(is_equal_approx(game.eye.position.x,1.04))
+	touch.index = 1
+	touch.position = Vector2(680,330)
+	game._input(touch)
+	var swipe = InputEventScreenDrag.new()
+	swipe.index = 1
+	swipe.relative = Vector2(870,600)
+	game._input(swipe)
+	assert(game.look.x > 3.1 and game.look.y > 1.5)
+	game.move_body(2,0)
+	assert(game.eye.position.x < -1)
+	touch.pressed = false
+	game._input(touch)
+	touch.index = 0
+	game._input(touch)
+	assert(game.stick.is_zero_approx())
+	game.toggle_walk()
+	game.move_body(2,0)
+	assert(game.eye.position.length()<0.001)
 	game.act("Sip tea")
 	assert(game.sip > 0)
 	game.act("Call coachman")
@@ -23,6 +50,10 @@ func _initialize():
 	assert(game.owned and game.coins == 30)
 	game.act("Travel on")
 	game.act("Visit town")
+	game._process(3)
+	assert(abs(game.pony.position.x-game.road)<1.2)
+	game.face_iris()
+	assert(abs(game.look.x)<0.4)
 	game._process(20)
 	assert(game.state == "shop")
 	game.act("Ribbon · 8")
@@ -30,6 +61,7 @@ func _initialize():
 	assert(game.coins == 17)
 	game.act("To the castle")
 	game._process(14)
+	assert(abs(game.pony.position.x-game.road)<1.2)
 	assert(game.state == "arrived" and game.road == 118)
 	var direct = load("res://Ride.tscn").instantiate()
 	root.add_child(direct)
@@ -38,6 +70,7 @@ func _initialize():
 	direct.act("To the castle")
 	direct._process(20)
 	assert(direct.state == "arrived" and direct.coins == 80)
+	assert(direct.pony.position.x == 33)
 	game.sound.stop()
 	direct.sound.stop()
 	await create_timer(0.5).timeout
