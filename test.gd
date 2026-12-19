@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: GPL-3.0-only
+
+extends SceneTree
+
+func _initialize():
+	var game = load("res://Ride.tscn").instantiate()
+	root.add_child(game)
+	await process_frame
+	game.set_process(false)
+	game.act("Sip tea")
+	assert(game.sip > 0)
+	game.act("Call coachman")
+	game.act("Stop here")
+	var distance = game.road
+	game._process(4)
+	assert(game.road == distance)
+	game.act("Keep going")
+	game._process(12)
+	assert(game.state == "sighting")
+	game.act("Stop for her")
+	game.act("Stroke Iris")
+	game.act("Buy for 50")
+	assert(game.owned and game.coins == 30)
+	game.act("Travel on")
+	game.act("Visit town")
+	game._process(20)
+	assert(game.state == "shop")
+	game.act("Ribbon · 8")
+	game.act("Pastry · 5")
+	assert(game.coins == 17)
+	game.act("To the castle")
+	game._process(14)
+	assert(game.state == "arrived" and game.road == 118)
+	var direct = load("res://Ride.tscn").instantiate()
+	root.add_child(direct)
+	direct._process(12)
+	direct.act("Travel on")
+	direct.act("To the castle")
+	direct._process(20)
+	assert(direct.state == "arrived" and direct.coins == 80)
+	game.sound.stop()
+	direct.sound.stop()
+	await create_timer(0.5).timeout
+	print("Routes passed")
+	quit()
